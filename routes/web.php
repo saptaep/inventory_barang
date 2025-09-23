@@ -69,6 +69,9 @@ Route::prefix('admin')
         Route::get('/produk/{id}/edit', [\App\Http\Controllers\ProdukController::class, 'adminEdit'])->name('admin.produk.edit');
         Route::put('/produk/{id}', [\App\Http\Controllers\ProdukController::class, 'adminUpdate'])->name('admin.produk.update');
         Route::delete('/produk/{id}', [\App\Http\Controllers\ProdukController::class, 'adminDestroy'])->name('admin.produk.destroy');
+        Route::get('/produk/export', [\App\Http\Controllers\ProdukController::class, 'adminExport'])->name('admin.produk.export');
+        Route::post('/produk/import', [\App\Http\Controllers\ProdukController::class, 'adminImport'])->name('admin.produk.import');
+        Route::post('/produk/reset', [\App\Http\Controllers\ProdukController::class, 'adminReset'])->name('admin.produk.reset');
 
         Route::get('/pemesanan', [\App\Http\Controllers\PemesananController::class, 'adminIndex'])->name('admin.pemesanan.index');
         Route::get('/pemesanan/{no_transaksi}/edit', [\App\Http\Controllers\PemesananController::class, 'adminEdit'])->name('admin.pemesanan.edit');

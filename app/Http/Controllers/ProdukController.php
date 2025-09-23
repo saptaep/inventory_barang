@@ -6,6 +6,11 @@ use App\Models\Produk;
 use App\Models\ProdukHarga;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ProdukExport;
+use App\Imports\ProdukImport;
 
 class ProdukController extends Controller
 {
@@ -249,5 +254,69 @@ class ProdukController extends Controller
         ActivityLogger::logProductDeletion($productData, $priceData);
 
         return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil dihapus');
+    }
+
+    public function adminExport()
+    {
+        ActivityLogger::logCustom('export', 'Mendownload Semua Produk');
+        return Excel::download(new ProdukExport, 'produk.xlsx');
+    }
+
+    public function adminImport(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls',
+        ]);
+
+        try {
+            $import = new ProdukImport();
+            Excel::import($import, $request->file('file'));
+
+            ActivityLogger::logCustom('import', 'Mengupload Semua Produk');
+
+            return redirect()->route('admin.produk.index')->with('success', 'Data produk berhasil diimpor!');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.produk.index')->with('error', 'Terjadi kesalahan saat mengimpor data: ' . $e->getMessage());
+        }
+    }
+
+    public function adminReset(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        if (!Auth::check()) {
+            return back()->withErrors(['password' => 'Anda harus login terlebih dahulu.'], 'reset')->with('showResetModal', true);
+        }
+
+        $user = Auth::user();
+
+        if (!Hash::check($request->password, $user->password)) {
+            return back()->withErrors(['password' => 'Password salah.'], 'reset')->with('showResetModal', true);
+        }
+
+        try {
+            // Get data before deletion for logging
+            $products = Produk::with('hargaKategori')->get();
+
+            // Delete all products and their prices
+            ProdukHarga::query()->delete();
+            Produk::query()->delete();
+
+            // Log reset activity
+            if ($products->isNotEmpty()) {
+                ActivityLogger::logCustom('reset', 'Data produk berhasil direset oleh admin.', [
+                    'user_id' => Auth::id(),
+                    'user_name' => $user->name,
+                ]);
+            }
+        } catch (\Exception $e) {
+            // Fallback
+            ProdukHarga::query()->delete();
+            Produk::query()->delete();
+        }
+
+        return redirect()->route('admin.produk.index')->with('success', 'Data produk berhasil direset.');
     }
 }

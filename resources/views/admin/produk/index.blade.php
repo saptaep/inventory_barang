@@ -23,8 +23,20 @@
         <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm">Cari</button>
         </button>
     </form>
-    <button onclick="openModal('tambah')" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full sm:w-auto text-center text-sm ml-auto">
+    <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto ml-auto">
+        <button onclick="openModal('tambah')" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full sm:w-auto text-center text-sm">
             + Tambah Produk
+        </button>
+        <a href="{{ route('admin.produk.export') }}" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 w-full sm:w-auto text-center text-sm">
+            Download Excel
+        </a>
+        <button onclick="openImportModal()" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full sm:w-auto text-center text-sm">
+            Upload Excel
+        </button>
+        <button onclick="openResetModal()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 w-full sm:w-auto text-center text-sm">
+            Reset Produk
+        </button>
+    </div>
 </div>
 
     {{-- Flash Success --}}
@@ -139,8 +151,8 @@
 </div>
 
 {{-- Modal Form Produk --}}
-<div id="modalProduk" class="fixed inset-0 bg-black bg-opacity-40 hidden items-center justify-center z-50">
-    <div class="bg-white p-6 rounded-lg w-[95%] sm:w-[90%] md:w-[75%] lg:w-[50%] shadow-lg overflow-y-auto max-h-[90vh]">
+<div id="modalProduk" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-[95%] sm:w-[90%] md:w-[75%] lg:w-[50%] overflow-y-auto max-h-[90vh]">
         <h2 id="modalTitle" class="text-xl font-semibold text-center mb-4">Tambah Produk</h2>
         <form id="formProduk" method="POST" action="{{ route('admin.produk.store') }}">
             @csrf
@@ -208,7 +220,6 @@
         }
 
         modal.classList.remove('hidden');
-        modal.classList.add('flex');
     }
 
     function convertToInput(button) {
@@ -228,10 +239,9 @@
     }
 
     function confirmDelete(actionUrl) {
-        const modal = document.getElementById('modalConfirm');
         const form = document.getElementById('confirmForm');
         form.action = actionUrl;
-        modal.classList.remove('hidden');
+        document.getElementById('modalConfirm').classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
     }
 
@@ -241,9 +251,7 @@
     }
 
     function hideModal() {
-        const modal = document.getElementById('modalProduk');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        document.getElementById('modalProduk').classList.add('hidden');
     }
 
     function tambahHargaKategoriRow(harga = '', kategori = '') {
@@ -301,18 +309,102 @@
             input.value = val.charAt(0).toUpperCase() + val.slice(1);
         }
     }
+
+    function openImportModal() {
+        document.getElementById('modalImport').classList.remove('hidden');
+    }
+
+    function closeImportModal() {
+        document.getElementById('modalImport').classList.add('hidden');
+    }
+
+    function openResetModal() {
+        document.getElementById('modalReset').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+        document.getElementById('modalReset').classList.add('hidden');
+    }
+
+    // Show reset modal if there are errors
+    @if(session('showResetModal') && $errors->getBag('reset')->has('password'))
+        document.addEventListener('DOMContentLoaded', function() {
+            openResetModal();
+        });
+    @endif
+
+    // Show import modal if there are errors
+    @if($errors->has('file'))
+        document.addEventListener('DOMContentLoaded', function() {
+            openImportModal();
+        });
+    @endif
 </script>
 
+<!-- Modal Import Excel -->
+<div id="modalImport" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+        <h2 class="text-lg font-semibold mb-4">Import Data Produk</h2>
+        <form method="POST" action="{{ route('admin.produk.import') }}" enctype="multipart/form-data">
+            @csrf
+            <label class="block text-sm font-medium text-gray-700 mb-2">Pilih File Excel</label>
+            <input type="file" name="file" id="file" accept=".xlsx,.xls" class="border px-3 py-2 rounded w-full text-sm {{ $errors->has('file') ? 'border-red-500' : '' }}" required>
+            <p class="text-sm text-gray-500 mt-1">Format file: .xlsx atau .xls. Pastikan kolom sesuai: Nama, Harga, Satuan, Status</p>
+            @error('file')
+                <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+            @enderror
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" onclick="closeImportModal()" class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded text-sm">Batal</button>
+                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm">Import</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Reset Produk -->
+<div id="modalReset" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+        <h2 class="text-lg font-semibold mb-4">Konfirmasi Reset Produk</h2>
+        <p class="text-gray-700 mb-4">Tindakan ini akan menghapus semua data produk secara permanen. Pastikan Anda sudah mencetak laporan sebelum melakukan reset.</p>
+
+        <form method="POST" action="{{ route('admin.produk.reset') }}">
+            @csrf
+            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Masukkan password Anda"
+                required
+                class="border px-3 py-2 rounded w-full text-sm {{ $errors->getBag('reset')->has('password') ? 'border-red-500' : '' }}"
+            >
+            @error('password', 'reset')
+                <p class="text-sm text-red-500 mt-1">{{ $message }}</p>
+            @enderror
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button"
+                    onclick="closeResetModal()"
+                    class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded text-sm">
+                    Batal
+                </button>
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded text-sm">
+                    Reset
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Modal Konfirmasi Hapus -->
-<div id="modalConfirm" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-[9999]">
+<div id="modalConfirm" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
     <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm text-center">
-        <p class="text-lg text-gray-800 mb-4">Yakin ingin menghapus produk ini?</p>
+        <h2 class="text-lg font-semibold mb-4">Konfirmasi Hapus</h2>
+        <p class="text-gray-700 mb-4">Yakin ingin menghapus produk ini?</p>
         <div class="flex justify-center gap-4">
-            <button onclick="closeConfirm()" class="px-4 py-2 bg-gray-400 text-white rounded">Batal</button>
+            <button onclick="closeConfirm()" class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded text-sm">Batal</button>
             <form id="confirmForm" method="POST">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded">Hapus</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm">Hapus</button>
             </form>
         </div>
     </div>
