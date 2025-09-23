@@ -259,7 +259,7 @@ class ActivityLogger
         $subtotal = $pemesananData['total_harga'] * $jumlah;
         $formattedSubtotal = number_format($subtotal, 0, ',', '.');
 
-        $description = "Menambahkan Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}";
+        $description = "Menambahkan Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}";
 
         // Check for duplicate pemesanan creation entries within 15 seconds
         $recentPemesananCreation = ActivityLog::where('user_id', $userId)
@@ -302,7 +302,7 @@ class ActivityLogger
         $subtotal = $totalHarga * $jumlah;
         $formattedSubtotal = number_format($subtotal, 0, ',', '.');
 
-        $description = "Mengedit Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}";
+        $description = "Mengedit Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}";
 
         // Check for duplicate pemesanan update entries within 10 seconds
         $recentPemesananUpdate = ActivityLog::where('user_id', $userId)
@@ -345,7 +345,7 @@ class ActivityLogger
         $subtotal = $totalHarga * $jumlah;
         $formattedSubtotal = number_format($subtotal, 0, ',', '.');
 
-        $description = "Menghapus Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}";
+        $description = "Menghapus Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}";
 
         // Check for duplicate pemesanan deletion entries within 10 seconds
         $recentPemesananDeletion = ActivityLog::where('user_id', $userId)

@@ -96,10 +96,10 @@ class PemesananProduk extends Model
         $formattedSubtotal = number_format($subtotal, 0, ',', '.');
 
         $baseDescription = match($action) {
-            'created' => "Menambahkan Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
-            'updated' => "Mengedit Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
-            'deleted' => "Menghapus Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
-            default => "Melakukan aksi {$action} pada Pemesanan Produk: {$userName}{$jumlah} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
+            'created' => "Menambahkan Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
+            'updated' => "Mengedit Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
+            'deleted' => "Menghapus Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
+            default => "Melakukan aksi {$action} pada Pemesanan Produk: {$productName} Qty {$jumlah} {$formattedHarga}/{$kategori} Sub Total {$formattedSubtotal}",
         };
 
         return $baseDescription;

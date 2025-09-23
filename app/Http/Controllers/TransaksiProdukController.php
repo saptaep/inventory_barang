@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Produk;
 use App\Models\ProdukHarga;
 use App\Models\PemesananProduk;
+use App\Services\ActivityLogger;
 
 class TransaksiProdukController extends Controller
 {   
@@ -46,10 +47,12 @@ class TransaksiProdukController extends Controller
 
         foreach ($validated['produk'] as $item) {
             $harga = ProdukHarga::findOrFail($item['id_produk_harga']);
-            
+            $produk = Produk::findOrFail($item['id_produk']);
+
             // Buat instance model baru untuk memicu event 'created'
             $pemesanan = new PemesananProduk([
                 'no_transaksi'      => $noTransaksi,
+                'user_id'           => auth()->id(),
                 'id_produk'         => $item['id_produk'],
                 'id_produk_harga'   => $item['id_produk_harga'],
                 'jumlah'            => $item['jumlah'],
@@ -58,6 +61,16 @@ class TransaksiProdukController extends Controller
                 'total_harga'       => $harga->harga * $item['jumlah'],
             ]);
             $pemesanan->save(); // Ini akan memicu event 'created'
+
+            // Log the activity
+            ActivityLogger::logPemesananProdukCreation([
+                'id' => $pemesanan->id,
+                'user_name' => auth()->user()->name,
+                'product_name' => $produk->nama,
+                'total_harga' => $harga->harga,
+                'kategori' => $harga->kategori,
+                'jumlah' => $item['jumlah'],
+            ]);
         }
 
         return redirect()->route('transaksi.struk', $noTransaksi);
@@ -118,10 +131,12 @@ class TransaksiProdukController extends Controller
 
         foreach ($validated['produk'] as $item) {
             $harga = ProdukHarga::findOrFail($item['id_produk_harga']);
-            
+            $produk = Produk::findOrFail($item['id_produk']);
+
             // Buat instance model baru untuk memicu event 'created'
             $pemesanan = new PemesananProduk([
                 'no_transaksi'      => $noTransaksi,
+                'user_id'           => auth()->id(),
                 'id_produk'         => $item['id_produk'],
                 'id_produk_harga'   => $item['id_produk_harga'],
                 'jumlah'            => $item['jumlah'],
@@ -130,6 +145,16 @@ class TransaksiProdukController extends Controller
                 'total_harga'       => $harga->harga * $item['jumlah'],
             ]);
             $pemesanan->save(); // Ini akan memicu event 'created'
+
+            // Log the activity
+            ActivityLogger::logPemesananProdukCreation([
+                'id' => $pemesanan->id,
+                'user_name' => auth()->user()->name,
+                'product_name' => $produk->nama,
+                'total_harga' => $harga->harga,
+                'kategori' => $harga->kategori,
+                'jumlah' => $item['jumlah'],
+            ]);
         }
 
         return redirect()->route('admin.transaksi.index')->with('success', 'Transaksi berhasil dibuat!');
