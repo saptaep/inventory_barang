@@ -1,325 +1,456 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 bg-white shadow-lg rounded-xl">
-    {{-- Header --}}
-    <div class="mb-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <a href="{{ route('admin.produk.index') }}" class="inline-block">
-                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 hover:text-green-600 transition-colors duration-200">
-                        Tabel Produk
-                    </h1>
-                </a>
-                <p class="text-sm text-gray-600 mt-1">Kelola data produk dengan mudah</p>
-            </div>
-            <div class="text-sm text-gray-500">
-                Total: <span class="font-semibold text-gray-700">{{ $produk->total() }}</span> produk
-            </div>
-        </div>
-    </div>
-
-    {{-- Filter dan Action Buttons --}}
-    <div class="mb-6 space-y-4">
-        {{-- Search and Filter Form --}}
-        <form method="GET" class="space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="sm:col-span-2 lg:col-span-2">
-                    <input
-                        type="text"
-                        name="search"
-                        placeholder="🔍 Cari nama produk..."
-                        value="{{ request('search') }}"
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm transition-all duration-200"
-                    >
-                </div>
-                <div>
-                    <select name="status_filter" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white">
-                        <option value="">📋 Semua Status</option>
-                        <option value="tersedia" {{ request('status_filter') == 'tersedia' ? 'selected' : '' }}>✅ Tersedia</option>
-                        <option value="tidak tersedia" {{ request('status_filter') == 'tidak tersedia' ? 'selected' : '' }}>❌ Tidak Tersedia</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 text-sm font-medium">
-                        <i class="fas fa-search mr-2"></i>Cari
-                    </button>
-                    <a href="{{ route('admin.produk.index') }}" class="px-3 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors duration-200 text-sm">
-                        <i class="fas fa-times"></i>
-                    </a>
-                </div>
-            </div>
-        </form>
-
-        {{-- Action Buttons --}}
-        <div class="flex flex-wrap gap-3">
-            <button onclick="openModal('tambah')" class="flex-1 sm:flex-none bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 text-sm font-medium min-h-[44px] flex items-center justify-center">
-                <i class="fas fa-plus mr-2"></i>
-                <span class="hidden sm:inline">Tambah Produk</span>
-                <span class="sm:hidden">Tambah</span>
-            </button>
-            <a href="{{ route('admin.produk.export') }}" class="flex-1 sm:flex-none bg-blue-500 text-white px-4 py-3 rounded-lg hover:bg-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 text-sm font-medium min-h-[44px] flex items-center justify-center">
-                <i class="fas fa-download mr-2"></i>
-                <span class="hidden sm:inline">Download Excel</span>
-                <span class="sm:hidden">Download</span>
-            </a>
-            <button onclick="openImportModal()" class="flex-1 sm:flex-none bg-purple-600 text-white px-4 py-3 rounded-lg hover:bg-purple-700 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all duration-200 text-sm font-medium min-h-[44px] flex items-center justify-center">
-                <i class="fas fa-upload mr-2"></i>
-                <span class="hidden sm:inline">Upload Excel</span>
-                <span class="sm:hidden">Upload</span>
-            </button>
-            <button onclick="openResetModal()" class="flex-1 sm:flex-none bg-red-600 text-white px-4 py-3 rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200 text-sm font-medium min-h-[44px] flex items-center justify-center">
-                <i class="fas fa-trash mr-2"></i>
-                <span class="hidden sm:inline">Reset Produk</span>
-                <span class="sm:hidden">Reset</span>
-            </button>
-        </div>
-    </div>
-
-    {{-- Flash Success --}}
-    @if(session('success'))
-        <div
-            x-data="{ show: true }"
-            x-show="show"
-            x-transition.opacity.duration.500ms
-            x-init="setTimeout(() => show = false, 4000)"
-            class="mb-6 flex items-center justify-between p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 shadow-sm"
-        >
-            <div class="flex items-center">
-                <i class="fas fa-check-circle mr-3 text-green-500"></i>
-                <span class="font-medium">{{ session('success') }}</span>
-            </div>
-            <button
-                type="button"
-                @click="show = false"
-                class="text-green-500 hover:text-green-700 font-bold p-1 rounded-full hover:bg-green-100 transition-colors duration-200"
-            >
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    @endif
-
-    {{-- Responsive Table/Card Layout --}}
-    {{-- Desktop Table View --}}
-    <div class="hidden lg:block overflow-x-auto">
-        <table class="min-w-full border border-gray-200 rounded-lg overflow-hidden">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="border-b border-gray-200 px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">#</th>
-                    <th class="border-b border-gray-200 px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nama Produk</th>
-                    <th class="border-b border-gray-200 px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Harga & Satuan</th>
-                    <th class="border-b border-gray-200 px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                    <th class="border-b border-gray-200 px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @foreach ($produk as $index => $item)
-                @php
-                    $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
-                        return [
-                            'kategori' => $h->kategori,
-                            'harga' => $h->harga,
-                        ];
-                    })->values();
-
-                    $produkJson = htmlspecialchars(json_encode([
-                        "id" => $item->id,
-                        "nama" => $item->nama,
-                        "status" => $item->status,
-                        "hargaKategori" => $hargaKategoriArray
-                    ]), ENT_QUOTES, 'UTF-8');
-                @endphp
-                <tr class="hover:bg-gray-50 transition-colors duration-200">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $index + 1 }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-sm font-semibold text-gray-900">{{ $item->nama }}</div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="space-y-2">
-                            @foreach ($item->hargaKategori as $harga)
-                                <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
-                                    <span class="text-sm font-semibold text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
-                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">{{ $harga->kategori }}</span>
-                                </div>
-                            @endforeach
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div class="max-w-7xl mx-auto p-2 sm:p-3 lg:p-4">
+        {{-- Header --}}
+        <div class="mb-3">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 mb-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-md flex items-center justify-center shadow-lg">
+                            <i class="fas fa-box text-white text-sm"></i>
                         </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <div>
+                            <a href="{{ route('admin.produk.index') }}" class="inline-block">
+                                <h1 class="text-base sm:text-lg lg:text-xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent hover:from-blue-600 hover:to-purple-600 transition-all duration-300">
+                                    Tabel Produk
+                                </h1>
+                            </a>
+                            <p class="text-xs text-gray-500 mt-0.5 flex items-center">
+                                <i class="fas fa-info-circle mr-1 text-blue-400"></i>
+                                Kelola data produk dengan mudah dan efisien
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100 rounded-md px-2 py-1">
+                        <div class="text-xs text-gray-600">
+                            <i class="fas fa-chart-line mr-1 text-blue-500"></i>
+                            Total: <span class="font-bold text-base text-gray-800">{{ $produk->total() }}</span> produk
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Filter dan Action Buttons --}}
+        <div class="mb-4 space-y-3">
+            {{-- Search and Filter Form --}}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
+                <form method="GET" class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                        <div class="sm:col-span-2 lg:col-span-2">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">
+                                <i class="fas fa-search mr-1 text-blue-500"></i>Pencarian Produk
+                            </label>
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    name="search"
+                                    placeholder="Ketik nama produk yang dicari..."
+                                    value="{{ request('search') }}"
+                                    class="w-full pl-8 pr-2 py-2 border border-gray-200 rounded-md focus:ring-1 focus:ring-blue-500/20 focus:border-blue-500 text-xs transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
+                                >
+                                <i class="fas fa-search absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-end gap-1">
+                            <div class="flex-1">
+                                <label class="block text-xs font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-filter mr-1 text-green-500"></i>Status Produk
+                                </label>
+                                <select name="status_filter" class="w-full h-8 px-2 py-2 border border-gray-200 rounded-md focus:ring-1 focus:ring-green-500/20 focus:border-green-500 text-xs bg-gray-50 focus:bg-white transition-all duration-300 shadow-sm leading-tight" style="height: 32px; box-sizing: border-box;">
+                                    <option value="">📋 Semua Status</option>
+                                    <option value="tersedia" {{ request('status_filter') == 'tersedia' ? 'selected' : '' }}>✅ Tersedia</option>
+                                    <option value="tidak tersedia" {{ request('status_filter') == 'tidak tersedia' ? 'selected' : '' }}>❌ Tidak Tersedia</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="h-8 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 rounded-md hover:from-blue-700 hover:to-blue-800 focus:ring-1 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium shadow-sm hover:shadow-md transform hover:-translate-y-0.5 leading-tight" style="height: 32px; box-sizing: border-box; min-width: 60px;">
+                                <i class="fas fa-search mr-1 text-xs"></i>Cari
+                            </button>
+                            <a href="{{ route('admin.produk.index') }}" class="h-8 px-2 py-2 bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200 focus:ring-1 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 text-xs shadow-sm hover:shadow-md leading-tight" style="height: 32px; box-sizing: border-box; width: 32px;">
+                                <i class="fas fa-times text-xs"></i>
+                            </a>
+                        </div>
+
+                        {{-- Statistics - Aligned with buttons --}}
+                        <div class="flex items-center justify-end gap-2 mt-1">
+                            <div class="flex items-center gap-1 bg-green-50 border border-green-200 rounded-md px-2 py-1">
+                                <i class="fas fa-check-circle text-green-500 text-xs"></i>
+                                <span class="text-xs font-medium text-green-700">Tersedia:</span>
+                                <span class="text-xs font-bold text-green-800">{{ $produk->where('status', 'tersedia')->count() }}</span>
+                            </div>
+                            <div class="flex items-center gap-1 bg-red-50 border border-red-200 rounded-md px-2 py-1">
+                                <i class="fas fa-times-circle text-red-500 text-xs"></i>
+                                <span class="text-xs font-medium text-red-700">Tidak Tersedia:</span>
+                                <span class="text-xs font-bold text-red-800">{{ $produk->where('status', 'tidak tersedia')->count() }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            {{-- Action Buttons --}}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
+                <h3 class="text-sm font-medium text-gray-800 mb-2 flex items-center">
+                    <i class="fas fa-cogs mr-1 text-purple-500"></i>
+                    Aksi Cepat
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
+                    <button onclick="openModal('tambah')" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-1 py-1 rounded-sm hover:from-green-600 hover:to-green-700 focus:ring-1 focus:ring-green-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                        <i class="fas fa-plus text-xs mb-0"></i>
+                        <span class="hidden sm:inline text-xs">Tambah</span>
+                        <span class="sm:hidden text-xs">Tambah</span>
+                    </button>
+                    <a href="{{ route('admin.produk.export') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-1 py-1 rounded-sm hover:from-blue-600 hover:to-blue-700 focus:ring-1 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                        <i class="fas fa-download text-xs mb-0"></i>
+                        <span class="hidden sm:inline text-xs">Download</span>
+                        <span class="sm:hidden text-xs">Download</span>
+                    </a>
+                    <button onclick="openImportModal()" class="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-1 py-1 rounded-sm hover:from-purple-600 hover:to-purple-700 focus:ring-1 focus:ring-purple-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                        <i class="fas fa-upload text-xs mb-0"></i>
+                        <span class="hidden sm:inline text-xs">Upload</span>
+                        <span class="sm:hidden text-xs">Upload</span>
+                    </button>
+                    <button onclick="openResetModal()" class="bg-gradient-to-r from-red-500 to-red-600 text-white px-1 py-1 rounded-sm hover:from-red-600 hover:to-red-700 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                        <i class="fas fa-trash text-xs mb-0"></i>
+                        <span class="hidden sm:inline text-xs">Reset</span>
+                        <span class="sm:hidden text-xs">Reset</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        {{-- Flash Success --}}
+        @if(session('success'))
+            <div
+                x-data="{ show: true }"
+                x-show="show"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 transform scale-95"
+                x-transition:enter-end="opacity-100 transform scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 transform scale-100"
+                x-transition:leave-end="opacity-0 transform scale-95"
+                x-init="setTimeout(() => show = false, 5000)"
+                class="mb-8 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-6 shadow-lg backdrop-blur-sm"
+            >
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                            <i class="fas fa-check-circle text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-semibold text-green-800">Berhasil!</h4>
+                            <p class="text-green-700 text-sm">{{ session('success') }}</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        @click="show = false"
+                        class="text-green-500 hover:text-green-700 hover:bg-green-100 p-3 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"
+                    >
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        {{-- Responsive Table/Card Layout --}}
+        {{-- Desktop Table View --}}
+        <div class="hidden lg:block">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gradient-to-r from-gray-50 to-blue-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-hashtag text-blue-500"></i>
+                                        <span>No</span>
+                                    </div>
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-box text-green-500"></i>
+                                        <span>Nama Produk</span>
+                                    </div>
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-tags text-purple-500"></i>
+                                        <span>Harga & Satuan</span>
+                                    </div>
+                                </th>
+                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <div class="flex items-center justify-center space-x-1">
+                                        <i class="fas fa-info-circle text-orange-500"></i>
+                                        <span>Status</span>
+                                    </div>
+                                </th>
+                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <div class="flex items-center justify-center space-x-1">
+                                        <i class="fas fa-cogs text-red-500"></i>
+                                        <span>Aksi</span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @foreach ($produk as $index => $item)
+                            @php
+                                $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
+                                    return [
+                                        'kategori' => $h->kategori,
+                                        'harga' => $h->harga,
+                                    ];
+                                })->values();
+
+                                $produkJson = htmlspecialchars(json_encode([
+                                    "id" => $item->id,
+                                    "nama" => $item->nama,
+                                    "status" => $item->status,
+                                    "hargaKategori" => $hargaKategoriArray
+                                ]), ENT_QUOTES, 'UTF-8');
+                            @endphp
+                            <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 group">
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-5 h-5 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
+                                            <span class="text-white text-xs font-bold">{{ $index + 1 }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center shadow-sm">
+                                            <i class="fas fa-box text-white text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors duration-200">{{ $item->nama }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="space-y-1">
+                                        @foreach ($item->hargaKategori as $harga)
+                                            <div class="flex items-center justify-between bg-gradient-to-r from-gray-50 to-blue-50 rounded-md px-2 py-1 border border-gray-100 shadow-sm">
+                                                <span class="text-sm font-medium text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
+                                                <span class="text-xs bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 px-1 py-0.5 rounded-full font-medium border border-blue-200 shadow-sm">{{ $harga->kategori }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-center">
+                                    @if($item->status === 'tersedia')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border border-green-200 shadow-sm">
+                                            <i class="fas fa-check-circle mr-1 text-green-600"></i>Tersedia
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-red-100 to-pink-100 text-red-800 border border-red-200 shadow-sm">
+                                            <i class="fas fa-times-circle mr-1 text-red-600"></i>Tidak Tersedia
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-center">
+                                    <div class="flex justify-center space-x-1">
+                                        <button
+                                            onclick='openModal("edit", {!! $produkJson !!})'
+                                            class="p-1.5 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                            title="Edit Produk"
+                                        >
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </button>
+                                        <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="button"
+                                                onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
+                                                class="p-1.5 bg-gradient-to-r from-red-400 to-red-500 text-white rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                title="Hapus Produk"
+                                            >
+                                                <i class="fas fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {{-- Mobile Card View --}}
+        <div class="lg:hidden space-y-6">
+            @foreach ($produk as $index => $item)
+            @php
+                $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
+                    return [
+                        'kategori' => $h->kategori,
+                        'harga' => $h->harga,
+                    ];
+                })->values();
+
+                $produkJson = htmlspecialchars(json_encode([
+                    "id" => $item->id,
+                    "nama" => $item->nama,
+                    "status" => $item->status,
+                    "hargaKategori" => $hargaKategoriArray
+                ]), ENT_QUOTES, 'UTF-8');
+            @endphp
+            <div class="bg-white border border-gray-100 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden transform hover:-translate-y-1">
+                {{-- Card Header --}}
+                <div class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 p-3 text-white">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-md flex items-center justify-center text-sm font-bold shadow-lg">
+                                {{ $index + 1 }}
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-base text-white">{{ $item->nama }}</h3>
+                                <div class="flex items-center mt-0.5">
+                                    <i class="fas fa-box mr-1 text-blue-200"></i>
+                                    <span class="text-blue-100 text-xs font-medium">Produk</span>
+                                </div>
+                            </div>
+                        </div>
                         @if($item->status === 'tersedia')
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-green-400/80 text-white border border-green-300/50 backdrop-blur-sm">
                                 <i class="fas fa-check-circle mr-1"></i>Tersedia
                             </span>
                         @else
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-red-400/80 text-white border border-red-300/50 backdrop-blur-sm">
                                 <i class="fas fa-times-circle mr-1"></i>Tidak Tersedia
                             </span>
                         @endif
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                        <div class="flex justify-center space-x-2">
-                            <button
-                                onclick='openModal("edit", {!! $produkJson !!})'
-                                class="p-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition-all duration-200"
-                                title="Edit Produk"
-                            >
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="inline">
-                                @csrf
-                                @method('DELETE')
-                                <button
-                                    type="button"
-                                    onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
-                                    class="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200"
-                                    title="Hapus Produk"
-                                >
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-
-    {{-- Mobile Card View --}}
-    <div class="lg:hidden space-y-4">
-        @foreach ($produk as $index => $item)
-        @php
-            $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
-                return [
-                    'kategori' => $h->kategori,
-                    'harga' => $h->harga,
-                ];
-            })->values();
-
-            $produkJson = htmlspecialchars(json_encode([
-                "id" => $item->id,
-                "nama" => $item->nama,
-                "status" => $item->status,
-                "hargaKategori" => $hargaKategoriArray
-            ]), ENT_QUOTES, 'UTF-8');
-        @endphp
-        <div class="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden">
-            {{-- Card Header --}}
-            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-3 border-b border-gray-200">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
-                            {{ $index + 1 }}
-                        </div>
-                        <h3 class="font-semibold text-gray-900 text-lg">{{ $item->nama }}</h3>
-                    </div>
-                    @if($item->status === 'tersedia')
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            <i class="fas fa-check-circle mr-1"></i>Tersedia
-                        </span>
-                    @else
-                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            <i class="fas fa-times-circle mr-1"></i>Tidak Tersedia
-                        </span>
-                    @endif
-                </div>
-            </div>
-
-            {{-- Card Body --}}
-            <div class="px-4 py-4 space-y-4">
-                {{-- Price Information --}}
-                <div>
-                    <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                        <i class="fas fa-tags mr-2 text-blue-500"></i>
-                        Daftar Harga
-                    </h4>
-                    <div class="space-y-2">
-                        @foreach ($item->hargaKategori as $harga)
-                            <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
-                                <span class="text-lg font-bold text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
-                                <span class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">{{ $harga->kategori }}</span>
-                            </div>
-                        @endforeach
                     </div>
                 </div>
 
-                {{-- Actions --}}
-                <div class="flex space-x-2 pt-2">
-                    <button
-                        onclick='openModal("edit", {!! $produkJson !!})'
-                        class="flex-1 bg-yellow-500 text-white px-4 py-3 rounded-lg hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition-all duration-200 font-medium min-h-[44px] flex items-center justify-center"
-                    >
-                        <i class="fas fa-edit mr-2"></i>Edit
-                    </button>
-                    <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="flex-1">
-                        @csrf
-                        @method('DELETE')
+                {{-- Card Body --}}
+                <div class="p-3 space-y-3">
+                    {{-- Price Information --}}
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-800 mb-2 flex items-center">
+                            <i class="fas fa-tags mr-1 text-purple-500"></i>
+                            Daftar Harga & Satuan
+                        </h4>
+                        <div class="space-y-1">
+                            @foreach ($item->hargaKategori as $harga)
+                                <div class="flex items-center justify-between bg-gradient-to-r from-gray-50 to-blue-50 rounded-md px-2 py-2 border border-gray-100 shadow-sm">
+                                    <div class="flex items-center space-x-1">
+                                        <div class="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center shadow-sm">
+                                            <i class="fas fa-money-bill text-white text-xs"></i>
+                                        </div>
+                                        <span class="text-base font-medium text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
+                                    </div>
+                                    <span class="text-xs bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 px-1 py-0.5 rounded-full font-medium border border-blue-200 shadow-sm">{{ $harga->kategori }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    {{-- Actions --}}
+                    <div class="flex space-x-1 pt-2 border-t border-gray-100">
                         <button
-                            type="button"
-                            onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
-                            class="w-full bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200 font-medium min-h-[44px] flex items-center justify-center"
+                            onclick='openModal("edit", {!! $produkJson !!})'
+                            class="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-2 py-2 rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[32px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
                         >
-                            <i class="fas fa-trash mr-2"></i>Hapus
+                            <i class="fas fa-edit mr-1 text-xs"></i>Edit
                         </button>
-                    </form>
+                        <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="flex-1">
+                            @csrf
+                            @method('DELETE')
+                            <button
+                                type="button"
+                                onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
+                                class="w-full bg-gradient-to-r from-red-400 to-red-500 text-white px-2 py-2 rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[32px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                            >
+                                <i class="fas fa-trash mr-1 text-xs"></i>Hapus
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        {{-- Pagination --}}
+        <div class="mt-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                            <i class="fas fa-list-ol text-white text-base"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-semibold text-gray-800">Navigasi Data</h4>
+                            <p class="text-xs text-gray-600">
+                                Menampilkan <span class="font-bold text-blue-600">{{ $produk->firstItem() }}</span> -
+                                <span class="font-bold text-blue-600">{{ $produk->lastItem() }}</span> dari
+                                <span class="font-bold text-purple-600">{{ $produk->total() }}</span> produk
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex justify-center">
+                        <div class="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-1 border border-gray-100">
+                            {{ $produk->withQueryString()->links() }}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        @endforeach
-    </div>
-
-    {{-- Pagination --}}
-    <div class="mt-8">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="text-sm text-gray-600">
-                Menampilkan <span class="font-semibold">{{ $produk->firstItem() }}</span> -
-                <span class="font-semibold">{{ $produk->lastItem() }}</span> dari
-                <span class="font-semibold">{{ $produk->total() }}</span> produk
-            </div>
-            <div class="flex justify-center">
-                {{ $produk->withQueryString()->links() }}
-            </div>
-        </div>
-    </div>
 </div>
 
 {{-- Modal Form Produk --}}
-<div id="modalProduk" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+<div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
         {{-- Modal Header --}}
-        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-t-xl">
+        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-8 rounded-t-2xl">
             <div class="flex items-center justify-between">
-                <h2 id="modalTitle" class="text-xl font-bold flex items-center">
-                    <i class="fas fa-box mr-3"></i>
-                    <span>Tambah Produk</span>
-                </h2>
-                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 transition-colors duration-200 p-2">
-                    <i class="fas fa-times text-xl"></i>
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                        <i class="fas fa-box text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 id="modalTitle" class="text-2xl font-bold">Tambah Produk</h2>
+                        <p class="text-blue-100 text-sm mt-1">Kelola data produk dengan mudah</p>
+                    </div>
+                </div>
+                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 hover:bg-white/20 transition-all duration-200 p-3 rounded-xl">
+                    <i class="fas fa-times text-2xl"></i>
                 </button>
             </div>
         </div>
 
         {{-- Modal Body --}}
-        <div class="p-6">
+        <div class="p-8">
             <form id="formProduk" method="POST" action="{{ route('admin.produk.store') }}">
                 @csrf
                 <input type="hidden" name="_method" id="methodField">
                 <input type="hidden" name="id" id="produkId">
 
-                <div class="space-y-6">
+                <div class="space-y-8">
                     {{-- Nama Produk --}}
                     <div>
-                        <label for="nama" class="block text-sm font-semibold text-gray-700 mb-2">
-                            <i class="fas fa-tag mr-2 text-blue-500"></i>Nama Produk
+                        <label for="nama" class="block text-lg font-bold text-gray-800 mb-3">
+                            <i class="fas fa-tag mr-3 text-blue-500"></i>Nama Produk
                         </label>
-                        <input
-                            type="text"
-                            name="nama"
-                            id="nama"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                            placeholder="Masukkan nama produk..."
-                            required
-                            oninput="capitalizeFirstLetter(this)"
-                        >
+                        <div class="relative">
+                            <input
+                                type="text"
+                                name="nama"
+                                id="nama"
+                                class="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm text-lg"
+                                placeholder="Masukkan nama produk..."
+                                required
+                                oninput="capitalizeFirstLetter(this)"
+                            >
+                            <i class="fas fa-tag absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+                        </div>
                     </div>
 
                     {{-- Harga Kategori Container --}}
@@ -357,19 +488,19 @@
                 </div>
 
                 {{-- Modal Footer --}}
-                <div class="flex flex-col-reverse sm:flex-row gap-3 mt-8 pt-6 border-t border-gray-200">
+                <div class="flex flex-col-reverse sm:flex-row gap-4 mt-12 pt-8 border-t-2 border-gray-100">
                     <button
                         type="button"
                         onclick="hideModal()"
-                        class="flex-1 sm:flex-none bg-gray-100 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-200 font-medium"
+                        class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-8 py-4 rounded-xl hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                     >
-                        <i class="fas fa-times mr-2"></i>Batal
+                        <i class="fas fa-times mr-3"></i>Batal
                     </button>
                     <button
                         type="submit"
-                        class="flex-1 sm:flex-none bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 font-medium"
+                        class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                     >
-                        <i class="fas fa-save mr-2"></i>Simpan Produk
+                        <i class="fas fa-save mr-3"></i>Simpan Produk
                     </button>
                 </div>
             </form>
@@ -449,9 +580,38 @@
 
     function hideModal() {
         const modal = document.getElementById('modalProduk');
-        modal.classList.add('hidden');
-        document.body.style.overflow = 'auto'; // Restore body scroll
+        const modalContent = document.getElementById('modalContent');
+
+        // Animate out
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto'; // Restore body scroll
+        }, 200);
     }
+
+    function showModal() {
+        const modal = document.getElementById('modalProduk');
+        const modalContent = document.getElementById('modalContent');
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // Animate in
+        setTimeout(() => {
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // Override the openModal function to use the new animation
+    const originalOpenModal = openModal;
+    openModal = function(mode, produk = null) {
+        originalOpenModal(mode, produk);
+        showModal();
+    };
 
     function tambahHargaKategoriRow(harga = '', kategori = '') {
         const container = document.getElementById('hargaKategoriContainer');
