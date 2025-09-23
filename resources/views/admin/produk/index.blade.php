@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-    <div class="max-w-7xl mx-auto p-2 sm:p-3 lg:p-4">
+    <div class="w-full mx-auto p-2 sm:p-3 lg:p-4 container">
         {{-- Header --}}
         <div class="mb-3">
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 mb-2">
@@ -38,7 +38,7 @@
             {{-- Search and Filter Form --}}
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
                 <form method="GET" class="space-y-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 filter-grid">
                         <div class="sm:col-span-2 lg:col-span-2">
                             <label class="block text-xs font-medium text-gray-700 mb-1">
                                 <i class="fas fa-search mr-1 text-blue-500"></i>Pencarian Produk
@@ -96,7 +96,7 @@
                     <i class="fas fa-cogs mr-1 text-purple-500"></i>
                     Aksi Cepat
                 </h3>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 filter-buttons">
                     <button onclick="openModal('tambah')" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-1 py-1 rounded-sm hover:from-green-600 hover:to-green-700 focus:ring-1 focus:ring-green-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
                         <i class="fas fa-plus text-xs mb-0"></i>
                         <span class="hidden sm:inline text-xs">Tambah</span>
@@ -120,7 +120,6 @@
                 </div>
             </div>
         </div>
-    </div>
 
         {{-- Flash Success --}}
         @if(session('success'))
@@ -160,8 +159,8 @@
         {{-- Responsive Table/Card Layout --}}
         {{-- Desktop Table View --}}
         <div class="hidden lg:block">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div class="overflow-x-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden table-container">
+                <div class="overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gradient-to-r from-gray-50 to-blue-50">
                             <tr>
@@ -254,10 +253,10 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-center">
-                                    <div class="flex justify-center space-x-1">
+                                    <div class="flex justify-center items-center space-x-2">
                                         <button
                                             onclick='openModal("edit", {!! $produkJson !!})'
-                                            class="p-1.5 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                            class="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
                                             title="Edit Produk"
                                         >
                                             <i class="fas fa-edit text-xs"></i>
@@ -268,7 +267,7 @@
                                             <button
                                                 type="button"
                                                 onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
-                                                class="p-1.5 bg-gradient-to-r from-red-400 to-red-500 text-white rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                class="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-red-400 to-red-500 text-white rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
                                                 title="Hapus Produk"
                                             >
                                                 <i class="fas fa-trash text-xs"></i>
@@ -284,104 +283,233 @@
             </div>
         </div>
 
-        {{-- Mobile Card View --}}
-        <div class="lg:hidden space-y-6">
-            @foreach ($produk as $index => $item)
-            @php
-                $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
-                    return [
-                        'kategori' => $h->kategori,
-                        'harga' => $h->harga,
-                    ];
-                })->values();
-
-                $produkJson = htmlspecialchars(json_encode([
-                    "id" => $item->id,
-                    "nama" => $item->nama,
-                    "status" => $item->status,
-                    "hargaKategori" => $hargaKategoriArray
-                ]), ENT_QUOTES, 'UTF-8');
-            @endphp
-            <div class="bg-white border border-gray-100 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden transform hover:-translate-y-1">
-                {{-- Card Header --}}
-                <div class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 p-3 text-white">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-2">
-                            <div class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-md flex items-center justify-center text-sm font-bold shadow-lg">
-                                {{ $index + 1 }}
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-base text-white">{{ $item->nama }}</h3>
-                                <div class="flex items-center mt-0.5">
-                                    <i class="fas fa-box mr-1 text-blue-200"></i>
-                                    <span class="text-blue-100 text-xs font-medium">Produk</span>
-                                </div>
-                            </div>
-                        </div>
-                        @if($item->status === 'tersedia')
-                            <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-green-400/80 text-white border border-green-300/50 backdrop-blur-sm">
-                                <i class="fas fa-check-circle mr-1"></i>Tersedia
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-red-400/80 text-white border border-red-300/50 backdrop-blur-sm">
-                                <i class="fas fa-times-circle mr-1"></i>Tidak Tersedia
-                            </span>
-                        @endif
-                    </div>
-                </div>
-
-                {{-- Card Body --}}
-                <div class="p-3 space-y-3">
-                    {{-- Price Information --}}
-                    <div>
-                        <h4 class="text-sm font-medium text-gray-800 mb-2 flex items-center">
-                            <i class="fas fa-tags mr-1 text-purple-500"></i>
-                            Daftar Harga & Satuan
-                        </h4>
-                        <div class="space-y-1">
-                            @foreach ($item->hargaKategori as $harga)
-                                <div class="flex items-center justify-between bg-gradient-to-r from-gray-50 to-blue-50 rounded-md px-2 py-2 border border-gray-100 shadow-sm">
-                                    <div class="flex items-center space-x-1">
-                                        <div class="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center shadow-sm">
-                                            <i class="fas fa-money-bill text-white text-xs"></i>
+        {{-- Mobile/Tablet Card View --}}
+        <div class="lg:hidden">
+            {{-- Tablet View (md to lg) --}}
+            <div class="hidden md:block lg:hidden">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden table-container">
+                    <div class="overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gradient-to-r from-gray-50 to-blue-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                        <div class="flex items-center space-x-1">
+                                            <i class="fas fa-hashtag text-blue-500"></i>
+                                            <span>No</span>
                                         </div>
-                                        <span class="text-base font-medium text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
-                                    </div>
-                                    <span class="text-xs bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 px-1 py-0.5 rounded-full font-medium border border-blue-200 shadow-sm">{{ $harga->kategori }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
+                                    </th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                        <div class="flex items-center space-x-1">
+                                            <i class="fas fa-box text-green-500"></i>
+                                            <span>Produk</span>
+                                        </div>
+                                    </th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                        <div class="flex items-center space-x-1">
+                                            <i class="fas fa-tags text-purple-500"></i>
+                                            <span>Harga</span>
+                                        </div>
+                                    </th>
+                                    <th class="px-3 py-2 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                        <div class="flex items-center justify-center space-x-1">
+                                            <i class="fas fa-info-circle text-orange-500"></i>
+                                            <span>Status</span>
+                                        </div>
+                                    </th>
+                                    <th class="px-3 py-2 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                        <div class="flex items-center justify-center space-x-1">
+                                            <i class="fas fa-cogs text-red-500"></i>
+                                            <span>Aksi</span>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach ($produk as $index => $item)
+                                @php
+                                    $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
+                                        return [
+                                            'kategori' => $h->kategori,
+                                            'harga' => $h->harga,
+                                        ];
+                                    })->values();
 
-                    {{-- Actions --}}
-                    <div class="flex space-x-1 pt-2 border-t border-gray-100">
-                        <button
-                            onclick='openModal("edit", {!! $produkJson !!})'
-                            class="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-2 py-2 rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[32px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
-                        >
-                            <i class="fas fa-edit mr-1 text-xs"></i>Edit
-                        </button>
-                        <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="flex-1">
-                            @csrf
-                            @method('DELETE')
-                            <button
-                                type="button"
-                                onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
-                                class="w-full bg-gradient-to-r from-red-400 to-red-500 text-white px-2 py-2 rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[32px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
-                            >
-                                <i class="fas fa-trash mr-1 text-xs"></i>Hapus
-                            </button>
-                        </form>
+                                    $produkJson = htmlspecialchars(json_encode([
+                                        "id" => $item->id,
+                                        "nama" => $item->nama,
+                                        "status" => $item->status,
+                                        "hargaKategori" => $hargaKategoriArray
+                                    ]), ENT_QUOTES, 'UTF-8');
+                                @endphp
+                                <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 group">
+                                    <td class="px-3 py-2 whitespace-nowrap">
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-4 h-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
+                                                <span class="text-white text-xs font-bold">{{ $index + 1 }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-2 whitespace-nowrap">
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-5 h-5 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center shadow-sm">
+                                                <i class="fas fa-box text-white text-xs"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors duration-200">{{ $item->nama }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-2">
+                                        <div class="space-y-1">
+                                            @foreach ($item->hargaKategori as $harga)
+                                                <div class="flex items-center justify-between bg-gradient-to-r from-gray-50 to-blue-50 rounded-md px-2 py-1 border border-gray-100 shadow-sm">
+                                                    <span class="text-sm font-medium text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
+                                                    <span class="text-xs bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 px-1 py-0.5 rounded-full font-medium border border-blue-200 shadow-sm">{{ $harga->kategori }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-2 whitespace-nowrap text-center">
+                                        @if($item->status === 'tersedia')
+                                            <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border border-green-200 shadow-sm">
+                                                <i class="fas fa-check-circle mr-1 text-green-600"></i>Tersedia
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-red-100 to-pink-100 text-red-800 border border-red-200 shadow-sm">
+                                                <i class="fas fa-times-circle mr-1 text-red-600"></i>Tidak Tersedia
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-2 whitespace-nowrap text-center">
+                                        <div class="flex justify-center items-center space-x-2">
+                                            <button
+                                                onclick='openModal("edit", {!! $produkJson !!})'
+                                                class="flex items-center justify-center w-7 h-7 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                title="Edit Produk"
+                                            >
+                                                <i class="fas fa-edit text-xs"></i>
+                                            </button>
+                                            <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    type="button"
+                                                    onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
+                                                    class="flex items-center justify-center w-7 h-7 bg-gradient-to-r from-red-400 to-red-500 text-white rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                    title="Hapus Produk"
+                                                >
+                                                    <i class="fas fa-trash text-xs"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-            @endforeach
+
+            {{-- Mobile Card View (sm and below) --}}
+            <div class="md:hidden space-y-2">
+                @foreach ($produk as $index => $item)
+                @php
+                    $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
+                        return [
+                            'kategori' => $h->kategori,
+                            'harga' => $h->harga,
+                        ];
+                    })->values();
+
+                    $produkJson = htmlspecialchars(json_encode([
+                        "id" => $item->id,
+                        "nama" => $item->nama,
+                        "status" => $item->status,
+                        "hargaKategori" => $hargaKategoriArray
+                    ]), ENT_QUOTES, 'UTF-8');
+                @endphp
+                <div class="bg-white border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+                    {{-- Card Header --}}
+                    <div class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 p-2 text-white">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-1">
+                                <div class="w-5 h-5 bg-white/20 backdrop-blur-sm rounded-md flex items-center justify-center text-xs font-bold shadow-sm">
+                                    {{ $index + 1 }}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-bold text-sm text-white truncate">{{ $item->nama }}</h3>
+                                    <div class="flex items-center mt-0.5">
+                                        <i class="fas fa-box mr-1 text-blue-200 text-xs"></i>
+                                        <span class="text-blue-100 text-xs font-medium">Produk</span>
+                                    </div>
+                                </div>
+                            </div>
+                            @if($item->status === 'tersedia')
+                                <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-green-400/80 text-white border border-green-300/50 backdrop-blur-sm">
+                                    <i class="fas fa-check-circle mr-1 text-xs"></i>Tersedia
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-red-400/80 text-white border border-red-300/50 backdrop-blur-sm">
+                                    <i class="fas fa-times-circle mr-1 text-xs"></i>Tidak Tersedia
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Card Body --}}
+                    <div class="p-2 space-y-2">
+                        {{-- Price Information --}}
+                        <div>
+                            <h4 class="text-xs font-medium text-gray-800 mb-1 flex items-center">
+                                <i class="fas fa-tags mr-1 text-purple-500 text-xs"></i>
+                                Daftar Harga & Satuan
+                            </h4>
+                            <div class="space-y-1">
+                                @foreach ($item->hargaKategori as $harga)
+                                    <div class="flex items-center justify-between bg-gradient-to-r from-gray-50 to-blue-50 rounded-md px-2 py-1 border border-gray-100 shadow-sm">
+                                        <div class="flex items-center space-x-1 min-w-0 flex-1">
+                                            <div class="w-4 h-4 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center shadow-sm flex-shrink-0">
+                                                <i class="fas fa-money-bill text-white text-xs"></i>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
+                                        </div>
+                                        <span class="text-xs bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 px-1 py-0.5 rounded-full font-medium border border-blue-200 shadow-sm whitespace-nowrap flex-shrink-0">{{ $harga->kategori }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Actions --}}
+                        <div class="flex space-x-1 pt-1 border-t border-gray-100">
+                            <button
+                                onclick='openModal("edit", {!! $produkJson !!})'
+                                class="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-2 py-1 rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[28px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5 text-xs"
+                            >
+                                <i class="fas fa-edit mr-1 text-xs"></i>Edit
+                            </button>
+                            <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="flex-1">
+                                @csrf
+                                @method('DELETE')
+                                <button
+                                    type="button"
+                                    onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
+                                    class="w-full bg-gradient-to-r from-red-400 to-red-500 text-white px-2 py-1 rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[28px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5 text-xs"
+                                >
+                                    <i class="fas fa-trash mr-1 text-xs"></i>Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
         </div>
 
         {{-- Pagination --}}
         <div class="mt-6">
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pagination-mobile">
                     <div class="flex items-center space-x-3">
                         <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
                             <i class="fas fa-list-ol text-white text-base"></i>
@@ -403,9 +531,9 @@
                 </div>
             </div>
         </div>
-</div>
+    </div>
 
-{{-- Modal Form Produk --}}
+    {{-- Modal Form Produk --}}
 <div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
         {{-- Modal Header --}}
@@ -943,3 +1071,307 @@
     </div>
 </div>
 @endsection
+
+    <style>
+        /* Custom scrollbar for webkit browsers */
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Smooth transitions */
+        * {
+            transition: all 0.3s ease;
+        }
+
+        /* Base responsive styles */
+        .container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Large screens (lg and up) - Desktop */
+        @media (min-width: 1024px) {
+            .container {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+        }
+
+        /* Table container consistency */
+        .table-container {
+            width: 100%;
+        }
+
+        /* Medium screens (md to lg) - Tablet */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            /* Compact table for tablets */
+            .table-tablet-compact th,
+            .table-tablet-compact td {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+            }
+
+            /* Better spacing for tablet cards */
+            .tablet-card {
+                margin-bottom: 0.75rem;
+            }
+        }
+
+        /* Small screens (sm and below) - Mobile */
+        @media (max-width: 767px) {
+            .container {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+
+            /* Mobile card improvements */
+            .mobile-card {
+                margin-bottom: 0.5rem;
+                border-radius: 0.5rem;
+            }
+
+            .mobile-card-compact {
+                padding: 0.5rem;
+            }
+
+            .mobile-card-header {
+                padding: 0.75rem;
+            }
+
+            .mobile-card-body {
+                padding: 0.75rem;
+            }
+
+            /* Mobile button improvements */
+            .mobile-button {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.75rem;
+                min-height: 2rem;
+            }
+
+            /* Mobile text improvements */
+            .mobile-text-sm {
+                font-size: 0.875rem;
+            }
+
+            .mobile-text-xs {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .container {
+                padding-left: 0.25rem;
+                padding-right: 0.25rem;
+            }
+
+            /* Stack elements vertically if needed */
+            .mobile-stack {
+                flex-direction: column;
+            }
+
+            /* Reduce padding further */
+            .mobile-compact {
+                padding: 0.5rem;
+            }
+
+            /* Extra compact mobile cards */
+            .mobile-card-compact {
+                padding: 0.375rem;
+            }
+
+            .mobile-card-header {
+                padding: 0.5rem;
+            }
+
+            .mobile-card-body {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Ensure proper text wrapping */
+        .text-wrap {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Responsive filter section */
+        @media (max-width: 768px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .filter-buttons button,
+            .filter-buttons a {
+                width: 100%;
+                justify-content: center;
+                padding: 0.5rem;
+            }
+        }
+
+        /* Responsive action buttons */
+        @media (max-width: 768px) {
+            .action-buttons-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+
+            .action-button {
+                padding: 0.5rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Responsive table for mobile */
+        @media (max-width: 767px) {
+            .table-mobile {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table-mobile thead,
+            .table-mobile tbody,
+            .table-mobile th,
+            .table-mobile td,
+            .table-mobile tr {
+                display: block;
+            }
+
+            .table-mobile thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+
+            .table-mobile tr {
+                border: 1px solid #e5e7eb;
+                border-radius: 0.5rem;
+                margin-bottom: 0.5rem;
+                padding: 0.5rem;
+                background: white;
+            }
+
+            .table-mobile td {
+                border: none;
+                border-bottom: 1px solid #f3f4f6;
+                position: relative;
+                padding: 0.25rem 0 0.25rem 35%;
+                text-align: left;
+                min-height: 2rem;
+                display: flex;
+                align-items: center;
+            }
+
+            .table-mobile td:before {
+                content: attr(data-label) ": ";
+                position: absolute;
+                left: 0;
+                width: 30%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: bold;
+                color: #6b7280;
+                font-size: 0.75rem;
+            }
+
+            .table-mobile td:last-child {
+                border-bottom: none;
+            }
+        }
+
+        /* Improve text readability on small screens */
+        @media (max-width: 480px) {
+            .text-xs {
+                font-size: 0.75rem;
+            }
+
+            .text-sm {
+                font-size: 0.875rem;
+            }
+
+            .text-base {
+                font-size: 1rem;
+            }
+
+            .text-lg {
+                font-size: 1.125rem;
+            }
+        }
+
+        /* Better spacing for mobile forms */
+        @media (max-width: 768px) {
+            .mobile-form-spacing {
+                margin-bottom: 0.75rem;
+            }
+
+            .mobile-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+
+        /* Responsive modal improvements */
+        @media (max-width: 768px) {
+            .modal-mobile {
+                margin: 0.5rem;
+                max-height: 95vh;
+                border-radius: 0.5rem;
+            }
+
+            .modal-mobile .modal-content {
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+        }
+
+        /* Better touch targets for mobile */
+        @media (max-width: 768px) {
+            .touch-target {
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            button, .btn {
+                min-height: 44px;
+                padding: 0.5rem 1rem;
+            }
+        }
+
+        /* Responsive pagination */
+        @media (max-width: 768px) {
+            .pagination-mobile {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .pagination-mobile .pagination {
+                justify-content: center;
+            }
+        }
+    </style>
