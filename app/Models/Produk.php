@@ -16,18 +16,27 @@ class Produk extends Model
     protected $fillable = [
         'nama',
         'harga',
-        'deskripsi',
-        'kategori',
-        'jumlah',
+        'status',
+        // 'deskripsi',
+        // 'kategori',
+        // 'jumlah',
     ];
 
+
+
     public function postingan()
-{
-    return $this->hasMany(Postingan::class, 'id_produk');
+    {
+        return $this->hasMany(Postingan::class, 'id_produk');
+    }
+
+    public function pemesanan()
+    {
+        return $this->hasMany(PemesananProduk::class, 'id_produk');
+    }
+
+    public function hargaKategori()
+    {
+        return $this->hasMany(ProdukHarga::class, 'id_produk');
+    }
 }
 
-public function pemesanan()
-{
-    return $this->hasMany(PemesananProduk::class, 'id_produk');
-}
-}

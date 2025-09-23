@@ -1,121 +1,164 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard</title>
+  <title>Inventory Dashboard</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
-  <script>
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('overlay');
-
-      sidebar.classList.toggle('-translate-x-full');
-      overlay.classList.toggle('hidden');
-    }
-
-    function toggleDropdown() {
-      const dropdown = document.getElementById('master-data-menu');
-      dropdown.classList.toggle('hidden');
-    }
-  </script>
 </head>
-<body class="bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 font-sans h-screen overflow-hidden">
+<body class="bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 font-sans h-screen overflow-hidden" x-data="{ sidebarOpen: false, dataOpen: false }">
 
-  <!-- Overlay for mobile when sidebar is open -->
-  <div id="overlay" class="fixed inset-0 bg-black opacity-50 z-20 hidden lg:hidden" onclick="toggleSidebar()"></div>
+  <!-- Overlay Mobile -->
+  <div class="fixed inset-0 bg-black opacity-50 z-20 lg:hidden" :class="{'hidden': !sidebarOpen}" @click="sidebarOpen = false"></div>
 
   <!-- Mobile Top Bar -->
-  <div class="lg:hidden flex items-center bg-purple-600 text-white p-4 fixed w-full z-30">
-    <button onclick="toggleSidebar()" class="focus:outline-none">
+  <div class="lg:hidden flex items-center bg-gradient-to-b from-blue-700 to-blue-900 text-white p-4 fixed w-full z-30 shadow-md">
+    <button @click="sidebarOpen = !sidebarOpen" class="focus:outline-none">
       <i class="fas fa-bars text-2xl"></i>
     </button>
-    <h1 class="ml-4 text-xl font-bold">Dashboard</h1>
+    <h1 class="ml-4 text-xl font-bold">Inventory Dashboard</h1>
   </div>
 
   <div class="flex h-screen pt-14 lg:pt-0">
     <!-- Sidebar -->
-    <div id="sidebar" class="w-64 bg-gradient-to-b from-purple-600 to-purple-800 text-white h-full shadow-lg fixed lg:relative transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out z-30">
-      <div class="p-6">
-        <div class="flex items-center space-x-3">
-          <h1 class="text-2xl font-bold mt-4">Admin Project</h1>
-        </div>
-        <!-- Close button inside sidebar (mobile only) -->
-        <div class="flex justify-end lg:hidden mt-4">
-          <button onclick="toggleSidebar()" class="text-white text-xl">
-            <!-- <i class="fas fa-times"></i> -->
-          </button>
-        </div>
-      </div>
-      <nav class="mt-6">
-        <ul>
-          <!-- Dashboard -->
-          <li>
-            <a href="{{ route('dashboard') }}" class="flex items-center py-3 px-5 rounded-lg hover:bg-purple-700">
-              <i class="fas fa-tachometer-alt text-lg text-yellow-300 mr-4"></i>
-              <span class="font-medium">Beranda</span>
-            </a>
-          </li>
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="w-64 bg-gradient-to-b from-blue-800 to-purple-700 text-white h-full shadow-lg fixed lg:relative transform lg:translate-x-0 transition-transform duration-300 ease-in-out z-30">
+      <div class="p-6 flex flex-col h-full">
+        <h1 class="text-2xl font-bold mb-6">INVENTORY</h1>
 
-          <!-- Master Data -->
-          <li>
-            <button onclick="toggleDropdown()" class="w-full text-left flex items-center justify-between py-3 px-5 rounded-lg hover:bg-purple-700">
-              <span class="flex items-center">
-                <i class="fas fa-folder text-lg text-green-300 mr-4"></i>
-                <span class="font-medium">Master Data</span>
-              </span>
-              <i class="fas fa-chevron-down"></i>
-            </button>
-            <ul id="master-data-menu" class="hidden bg-purple-700 ml-4 rounded-lg">
-              <li>
-                <a href="{{ route('produk.index') }}" class="flex items-center py-3 px-5 rounded-lg hover:bg-purple-600">
-                  <i class="fas fa-box text-yellow-300 mr-4"></i>
-                  Produk
-                </a>
-              </li>
-              <li>
-                <a href="{{ route('postingan.index') }}" class="flex items-center py-3 px-5 rounded-lg hover:bg-purple-600">
-                  <i class="fas fa-pencil-alt text-orange-300 mr-4"></i>
-                  Postingan Produk
-                </a>
-              </li>
-            </ul>
-          </li>
+        <!-- Sidebar Links -->
+<nav class="flex-1 space-y-2">
+  <!-- Beranda - Different for admin and regular users -->
+  @auth
+    @if(auth()->user()->role === 'admin')
+      <a href="{{ route('admin.dashboard') }}"
+         class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('admin.dashboard') ? 'bg-white/20' : '' }}">
+        <i class="fas fa-tachometer-alt w-5 text-yellow-300"></i>
+        <span class="text-sm">Beranda Admin</span>
+      </a>
+    @else
+      <a href="{{ route('dashboard') }}"
+         class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-white/20' : '' }}">
+        <i class="fas fa-tachometer-alt w-5 text-yellow-300"></i>
+        <span class="text-sm">Beranda</span>
+      </a>
+    @endif
+  @endauth
 
-          <!-- Pemesanan -->
-          <li>
-            <a href="{{ route('pemesanan.index') }}" class="flex items-center py-3 px-5 rounded-lg hover:bg-purple-600">
-              <i class="fas fa-shopping-cart text-blue-300 mr-4"></i>
-              Pemesanan Produk
-            </a>
-          </li>
-        <!-- Pemesanan -->
-        <li>
-            <a href="{{ route('laporan.produk') }}" class="flex items-center py-3 px-5 rounded-lg hover:bg-purple-600">
-              <i class="fas fa-chart-bar text-blue-300 mr-4"></i>
-              Laporan Produk
-            </a>
-          </li>
-          <!-- Logout -->
-          <li class="absolute bottom-4 w-full">
-            <form action="{{ route('logout') }}" method="POST">
-              @csrf
-              <button type="submit" class="flex items-center py-3 px-5 w-full text-left rounded-lg hover:bg-purple-700">
-                <i class="fas fa-sign-out-alt text-lg text-red-400 mr-4"></i>
-                <span class="font-medium">Logout</span>
-              </button>
-            </form>
-          </li>
-        </ul>
-      </nav>
-    </div>
+  <!-- Transaksi -->
+  @auth
+    @if(auth()->user()->role === 'admin')
+      <a href="{{ route('admin.transaksi.index') }}"
+         class="relative flex items-center gap-3 p-3 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('admin.transaksi.*') ? 'bg-white/20' : '' }}">
+        <i class="fas fa-receipt w-5 text-green-300"></i>
+        <span class="text-sm">Transaksi</span>
+        @if($newTransaksiCount ?? 0 > 0)
+          <span class="absolute top-1 right-3 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+            {{ $newTransaksiCount }}
+          </span>
+        @endif
+      </a>
+    @else
+      <a href="{{ route('transaksi.index') }}"
+         class="relative flex items-center gap-3 p-3 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('transaksi.*') ? 'bg-white/20' : '' }}">
+        <i class="fas fa-receipt w-5 text-green-300"></i>
+        <span class="text-sm">Transaksi</span>
+        @if($newTransaksiCount ?? 0 > 0)
+          <span class="absolute top-1 right-3 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+            {{ $newTransaksiCount }}
+          </span>
+        @endif
+      </a>
+    @endif
+  @endauth
 
-    <!-- Main Content -->
-    <div class="flex-1 p-4 overflow-y-auto z-10">
-      @yield('content')  <!-- Konten halaman akan ditampilkan di sini -->
-      @yield('scripts')
+  <!-- Menu Dropdown Data -->
+  <div>
+    <button @click="dataOpen = !dataOpen"
+            class="flex items-center justify-between w-full p-3 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 focus:outline-none">
+      <span class="flex items-center gap-3">
+        <i class="fas fa-database w-5 text-green-300"></i>
+        <span class="text-sm">Data</span>
+      </span>
+      <i :class="dataOpen ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+    </button>
+
+    <!-- Dropdown Items -->
+    <div x-show="dataOpen" x-transition class="flex flex-col ml-6 mt-2 space-y-1">
+      @auth
+        @if(auth()->user()->role === 'admin')
+          <a href="{{ route('admin.produk.index') }}"
+             class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('admin.produk.*') ? 'bg-white/20' : '' }}">
+            <i class="fas fa-box w-4 text-green-300"></i>
+            <span class="text-sm">Tabel Produk</span>
+          </a>
+
+          <a href="{{ route('admin.pemesanan.index') }}"
+             class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('admin.pemesanan.*') ? 'bg-white/20' : '' }}">
+            <i class="fas fa-shopping-cart w-4 text-indigo-300"></i>
+            <span class="text-sm">Tabel Penjualan</span>
+          </a>
+
+          <a href="{{ route('admin.laporan.produk') }}"
+             class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('admin.laporan.produk') ? 'bg-white/20' : '' }}">
+            <i class="fas fa-chart-bar w-4 text-pink-300"></i>
+            <span class="text-sm">Tabel Produk</span>
+          </a>
+        @else
+          <a href="{{ route('produk.index') }}"
+             class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('produk.*') ? 'bg-white/20' : '' }}">
+            <i class="fas fa-box w-4 text-green-300"></i>
+            <span class="text-sm">Tabel Produk</span>
+          </a>
+
+          <a href="{{ route('pemesanan.index') }}"
+             class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('pemesanan.*') ? 'bg-white/20' : '' }}">
+            <i class="fas fa-shopping-cart w-4 text-indigo-300"></i>
+            <span class="text-sm">Tabel Penjualan</span>
+          </a>
+
+          <a href="{{ route('laporan.produk') }}"
+             class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('laporan.produk') ? 'bg-white/20' : '' }}">
+            <i class="fas fa-chart-bar w-4 text-pink-300"></i>
+            <span class="text-sm">Laporan Produk</span>
+          </a>
+        @endif
+      @endauth
     </div>
   </div>
+
+  <!-- Admin Menu - Only show for admin users -->
+  @auth
+    @if(auth()->user()->role === 'admin')
+      <div>
+        <a href="{{ route('admin.dashboard') }}"
+           class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/20 hover:shadow-md transition-all duration-200 {{ request()->routeIs('admin.*') ? 'bg-white/20' : '' }}">
+          <i class="fas fa-user-shield w-5 text-red-300"></i>
+          <span class="text-sm">Admin Panel</span>
+        </a>
+      </div>
+    @endif
+  @endauth
+        <!-- Logout -->
+        <form action="{{ route('logout') }}" method="POST" class="mt-auto">
+          @csrf
+          <button type="submit" class="flex items-center gap-3 p-3 w-full text-left rounded-lg hover:bg-white/20 transition">
+            <i class="fas fa-sign-out-alt w-5 text-red-400"></i>
+            <span class="text-sm">Logout</span>
+          </button>
+        </form>
+      </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 overflow-y-auto">
+      @yield('content')
+      @yield('scripts')
+    </main>
+  </div>
+
+  @stack('scripts')
+  <script src="//unpkg.com/alpinejs" defer></script>
 </body>
 </html>

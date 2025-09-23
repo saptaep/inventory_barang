@@ -12,10 +12,7 @@ class CreateProdukTable extends Migration
         Schema::create('produk', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->string('deskripsi');
-            $table->decimal('harga', 10, 2);
-            $table->string('kategori'); // Menambahkan kolom kategori
-            $table->integer('jumlah'); // Menambahkan kolom jumlah
+            $table->string('status')->default('tersedia');
             $table->timestamps();
         });
     }

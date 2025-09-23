@@ -64,6 +64,9 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        'redirect.admin' => \App\Http\Middleware\RedirectIfAdmin::class,
+
 
         // // Middleware NoCache yang Anda buat
         // 'noCache' => \App\Http\Middleware\NoCacheMiddleware::class,
