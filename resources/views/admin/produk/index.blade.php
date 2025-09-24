@@ -599,21 +599,21 @@
     </div>
 
     {{-- Modal Form Produk --}}
-<div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-1 sm:p-2 lg:p-4">
-    <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-4xl sm:max-w-3xl lg:max-w-2xl xl:max-w-3xl max-h-[95vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100" id="modalContent">
+<div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-1 sm:p-2 lg:p-3">
+    <div class="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl shadow-2xl w-full mx-1 sm:mx-2 lg:mx-3 max-w-3xl sm:max-w-2xl lg:max-w-xl xl:max-w-2xl max-h-[90vh] sm:max-h-[85vh] lg:max-h-[80vh] transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
         {{-- Modal Header --}}
-        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-2 sm:p-3 lg:p-4 rounded-t-xl sm:rounded-t-2xl">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
-                    <div class="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white/20 backdrop-blur-sm rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-2 sm:p-3 lg:p-4 rounded-t-lg sm:rounded-t-xl lg:rounded-t-2xl">
+            <div class="flex items-center justify-between gap-1 sm:gap-2 lg:gap-3">
+                <div class="flex items-center space-x-1 sm:space-x-2 lg:space-x-3 min-w-0 flex-1">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white/20 backdrop-blur-sm rounded-md sm:rounded-lg lg:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                         <i class="fas fa-box text-white text-sm sm:text-base lg:text-lg"></i>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <h2 id="modalTitle" class="text-base sm:text-lg lg:text-xl font-bold truncate">Tambah Produk</h2>
-                        <p class="text-blue-100 text-xs sm:text-sm mt-0.5 hidden sm:block">Kelola data produk dengan mudah</p>
+                        <h2 id="modalTitle" class="text-base sm:text-lg lg:text-xl font-bold truncate leading-tight">Tambah Produk</h2>
+                        <p class="text-blue-100 text-xs sm:text-sm lg:text-base mt-0.5 hidden sm:block">Kelola data produk dengan mudah</p>
                     </div>
                 </div>
-                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 hover:bg-white/20 transition-all duration-200 p-1 sm:p-2 rounded-lg sm:rounded-xl flex-shrink-0 touch-target">
+                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 hover:bg-white/20 transition-all duration-200 p-1 sm:p-2 lg:p-3 rounded-md sm:rounded-lg lg:rounded-xl flex-shrink-0 touch-target min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center">
                     <i class="fas fa-times text-base sm:text-lg lg:text-xl"></i>
                 </button>
             </div>
@@ -628,16 +628,16 @@
 
                 <div class="space-y-3 sm:space-y-4 lg:space-y-5">
                     {{-- Nama Produk --}}
-                    <div>
-                        <label for="nama" class="block text-sm sm:text-base font-bold text-gray-800 mb-1 sm:mb-2">
-                            <i class="fas fa-tag mr-1 sm:mr-2 text-blue-500 text-sm"></i>Nama Produk
+                    <div class="form-group">
+                        <label for="nama" class="block text-sm sm:text-base lg:text-lg font-bold text-gray-800 mb-1 sm:mb-2">
+                            <i class="fas fa-tag mr-1 sm:mr-2 text-blue-500 text-sm sm:text-base"></i>Nama Produk
                         </label>
                         <div class="relative">
                             <input
                                 type="text"
                                 name="nama"
                                 id="nama"
-                                class="w-full pl-8 sm:pl-10 pr-3 py-2 sm:py-3 border-2 border-gray-200 rounded-lg sm:rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm text-sm sm:text-base mobile-input touch-target"
+                                class="w-full pl-8 sm:pl-10 pr-3 py-2 sm:py-3 border-2 border-gray-200 rounded-md sm:rounded-lg focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm text-sm sm:text-base mobile-input touch-target min-h-[44px] sm:min-h-[48px]"
                                 placeholder="Masukkan nama produk..."
                                 required
                                 oninput="capitalizeFirstLetter(this)"
@@ -647,31 +647,31 @@
                     </div>
 
                     {{-- Harga Kategori Container --}}
-                    <div>
-                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
+                    <div class="form-group">
+                        <label class="block text-xs sm:text-sm lg:text-base font-semibold text-gray-700 mb-1 sm:mb-2">
                             <i class="fas fa-tags mr-1 sm:mr-2 text-green-500 text-xs sm:text-sm"></i>Daftar Harga & Satuan
                         </label>
-                        <div id="hargaKategoriContainer" class="space-y-2 sm:space-y-3 max-h-48 sm:max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"></div>
+                        <div id="hargaKategoriContainer" class="space-y-2 sm:space-y-3 max-h-48 sm:max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-50 border-2 border-blue-100 rounded-md sm:rounded-lg p-2 sm:p-3 bg-gradient-to-br from-blue-50 to-indigo-50"></div>
 
                         <button
                             type="button"
                             onclick="tambahHargaKategoriRow()"
-                            class="w-full mt-2 sm:mt-3 bg-green-50 border-2 border-dashed border-green-300 text-green-700 px-2 sm:px-3 py-1 sm:py-2 rounded-md sm:rounded-lg hover:bg-green-100 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center touch-target"
+                            class="w-full mt-2 sm:mt-3 bg-green-50 border-2 border-dashed border-green-300 text-green-700 px-2 sm:px-3 py-1 sm:py-2 rounded-md sm:rounded-lg hover:bg-green-100 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center touch-target min-h-[40px] sm:min-h-[44px]"
                         >
                             <i class="fas fa-plus mr-1 sm:mr-2 text-xs sm:text-sm"></i>
-                            <span class="text-xs sm:text-sm">Tambah Harga & Satuan</span>
+                            <span class="text-xs sm:text-sm font-medium">Tambah Harga & Satuan</span>
                         </button>
                     </div>
 
                     {{-- Status Produk --}}
-                    <div>
-                        <label for="status" class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">
+                    <div class="form-group">
+                        <label for="status" class="block text-xs sm:text-sm lg:text-base font-semibold text-gray-700 mb-1">
                             <i class="fas fa-info-circle mr-1 sm:mr-2 text-purple-500 text-xs sm:text-sm"></i>Status Produk
                         </label>
                         <select
                             name="status"
                             id="status"
-                            class="w-full px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white transition-all duration-200 touch-target"
+                            class="w-full px-2 sm:px-3 py-1 sm:py-2 border-2 border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white transition-all duration-200 touch-target min-h-[40px] sm:min-h-[44px] text-sm sm:text-base"
                             required
                         >
                             <option value="tersedia">✅ Tersedia</option>
@@ -681,17 +681,17 @@
                 </div>
 
                 {{-- Modal Footer --}}
-                <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-5 lg:mt-6 pt-3 sm:pt-4 lg:pt-5 border-t-2 border-gray-100">
+                <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-5 pt-3 sm:pt-4 border-t-2 border-gray-100">
                     <button
                         type="button"
                         onclick="hideModal()"
-                        class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-3 sm:px-4 lg:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target"
+                        class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-3 sm:px-4 py-2 sm:py-3 rounded-md sm:rounded-lg hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target min-h-[44px] sm:min-h-[48px] flex items-center justify-center"
                     >
                         <i class="fas fa-times mr-1 sm:mr-2 text-sm"></i>Batal
                     </button>
                     <button
                         type="submit"
-                        class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 sm:px-4 lg:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target"
+                        class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 sm:px-4 py-2 sm:py-3 rounded-md sm:rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target min-h-[44px] sm:min-h-[48px] flex items-center justify-center"
                     >
                         <i class="fas fa-save mr-1 sm:mr-2 text-sm"></i>Simpan Produk
                     </button>
@@ -713,19 +713,20 @@
         const idInput = document.getElementById('produkId');
         const statusInput = document.getElementById('status');
 
-        // Prevent body scroll when modal is open
+        // Add modal-open class to body and prevent scroll
+        document.body.classList.add('modal-open');
         document.body.style.overflow = 'hidden';
 
         form.reset();
         container.innerHTML = '';
 
         if (mode === 'tambah') {
-            modalTitle.innerHTML = '<i class="fas fa-plus mr-3"></i>Tambah Produk';
+            modalTitle.innerHTML = '<i class="fas fa-plus mr-1 sm:mr-2 text-sm sm:text-base"></i>Tambah Produk';
             form.action = "{{ route('admin.produk.store') }}";
             methodField.value = 'POST';
             statusInput.value = 'tersedia';
         } else {
-            modalTitle.innerHTML = '<i class="fas fa-edit mr-3"></i>Edit Produk';
+            modalTitle.innerHTML = '<i class="fas fa-edit mr-1 sm:mr-2 text-sm sm:text-base"></i>Edit Produk';
             form.action = `/admin/produk/${produk.id}`;
             methodField.value = 'PUT';
             namaInput.value = produk.nama;
@@ -739,8 +740,15 @@
 
         modal.classList.remove('hidden');
 
-        // Focus on first input
-        setTimeout(() => namaInput.focus(), 100);
+        // Focus on first input with enhanced timing
+        setTimeout(() => {
+            namaInput.focus();
+            // Trigger enhanced animation
+            const modalContent = document.getElementById('modalContent');
+            modalContent.style.animation = 'modalSlideInMobile 0.25s ease-out';
+            modalContent.style.transform = 'scale(1)';
+            modalContent.style.opacity = '1';
+        }, 100);
     }
 
     function convertToInput(button) {
@@ -775,14 +783,18 @@
         const modal = document.getElementById('modalProduk');
         const modalContent = document.getElementById('modalContent');
 
-        // Animate out
-        modalContent.classList.remove('scale-100', 'opacity-100');
-        modalContent.classList.add('scale-95', 'opacity-0');
+        // Remove modal-open class from body
+        document.body.classList.remove('modal-open');
+
+        // Animate out with enhanced animation
+        modalContent.style.animation = 'none';
+        modalContent.style.transform = 'scale(0.98)';
+        modalContent.style.opacity = '0';
 
         setTimeout(() => {
             modal.classList.add('hidden');
             document.body.style.overflow = 'auto'; // Restore body scroll
-        }, 200);
+        }, 250);
     }
 
     function showModal() {
@@ -790,12 +802,14 @@
         const modalContent = document.getElementById('modalContent');
 
         modal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
         document.body.style.overflow = 'hidden';
 
-        // Animate in
+        // Trigger animation after a brief delay
         setTimeout(() => {
-            modalContent.classList.remove('scale-95', 'opacity-0');
-            modalContent.classList.add('scale-100', 'opacity-100');
+            modalContent.style.animation = 'modalSlideInMobile 0.25s ease-out';
+            modalContent.style.transform = 'scale(1)';
+            modalContent.style.opacity = '1';
         }, 10);
     }
 
@@ -803,13 +817,13 @@
     const originalOpenModal = openModal;
     openModal = function(mode, produk = null) {
         originalOpenModal(mode, produk);
-        showModal();
+        // showModal() will be called automatically by the original function
     };
 
     function tambahHargaKategoriRow(harga = '', kategori = '') {
         const container = document.getElementById('hargaKategoriContainer');
         const row = document.createElement('div');
-        row.className = 'bg-gray-50 border border-gray-200 rounded-md sm:rounded-lg p-2 sm:p-3 space-y-2 sm:space-y-3 harga-row';
+        row.className = 'harga-row-mobile bg-white border border-blue-200 rounded-md p-2 sm:p-3 shadow-sm hover:shadow-md transition-shadow duration-200';
 
         let formattedHarga = harga ? new Intl.NumberFormat('id-ID', {
             style: 'currency',
@@ -818,22 +832,22 @@
         }).format(harga) : '';
 
         row.innerHTML = `
-            <div class="flex items-center justify-between">
-                <label class="block text-xs sm:text-sm font-medium text-gray-700">
-                    <i class="fas fa-money-bill mr-1 sm:mr-2 text-green-500 text-xs sm:text-sm"></i>Harga
+            <div class="flex items-center justify-between mb-2 sm:mb-3">
+                <label class="form-label-mobile text-green-700 font-medium text-xs sm:text-sm">
+                    <i class="fas fa-money-bill text-green-500 text-xs sm:text-sm"></i>Harga
                 </label>
-                <button type="button" class="text-red-500 hover:text-red-700 p-0.5 sm:p-1 rounded-full hover:bg-red-50 transition-colors duration-200 touch-target" onclick="hapusRow(this)" title="Hapus">
+                <button type="button" class="mobile-touch-target text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors duration-200 rounded-full p-1" onclick="hapusRow(this)" title="Hapus">
                     <i class="fas fa-trash text-xs sm:text-sm"></i>
                 </button>
             </div>
-            <input type="text" name="harga_kategori[]" class="w-full px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 mobile-input touch-target text-sm sm:text-base" placeholder="Masukkan harga (Rp)" value="${formattedHarga}" oninput="formatRupiah(this)" required>
+            <input type="text" name="harga_kategori[]" class="form-input-mobile mb-2 sm:mb-3 border-blue-200 focus:border-blue-400 focus:ring-blue-200 text-xs sm:text-sm" placeholder="Masukkan harga (Rp)" value="${formattedHarga}" oninput="formatRupiah(this)" required>
 
             <div>
-                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
-                    <i class="fas fa-tag mr-1 sm:mr-2 text-blue-500 text-xs sm:text-sm"></i>Satuan
+                <label class="form-label-mobile mb-1 sm:mb-2 text-blue-700 font-medium text-xs sm:text-sm">
+                    <i class="fas fa-tag text-blue-500 text-xs sm:text-sm"></i>Satuan
                 </label>
                 <div class="flex gap-1 sm:gap-2">
-                    <select name="kategori_harga[]" class="kategoriSelect flex-1 px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all duration-200 touch-target text-xs sm:text-sm" required>
+                    <select name="kategori_harga[]" class="form-input-mobile flex-1 kategoriSelect border-blue-200 focus:border-blue-400 focus:ring-blue-200 text-xs sm:text-sm" required>
                         <option value="" disabled ${kategori === '' ? 'selected' : ''}>📋 Pilih Satuan</option>
                         <option value="Bungkus" ${kategori === 'Bungkus' ? 'selected' : ''}>📦 Bungkus</option>
                         <option value="Batang" ${kategori === 'Batang' ? 'selected' : ''}>🪵 Batang</option>
@@ -844,7 +858,7 @@
                         <option value="Dus" ${kategori === 'Dus' ? 'selected' : ''}>📦 Dus</option>
                         <option value="Kg" ${kategori === 'Kg' ? 'selected' : ''}>⚖️ Kg</option>
                     </select>
-                    <button type="button" onclick="convertToInput(this)" class="px-1 sm:px-2 py-1 sm:py-2 bg-blue-50 text-blue-600 rounded-md sm:rounded-lg hover:bg-blue-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 whitespace-nowrap touch-target" title="Edit Satuan">
+                    <button type="button" onclick="convertToInput(this)" class="mobile-touch-target bg-blue-50 text-blue-600 hover:bg-blue-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 rounded-md border border-blue-200 p-1" title="Edit Satuan">
                         <i class="fas fa-edit text-xs sm:text-sm"></i>
                     </button>
                 </div>
@@ -1682,6 +1696,418 @@
 
             .pagination-mobile .pagination {
                 justify-content: center;
+            }
+        }
+
+        /* Enhanced Modal Responsiveness */
+        @media (max-width: 768px) {
+            /* Modal container improvements for mobile */
+            #modalProduk {
+                align-items: center;
+                padding: 0.25rem;
+                background: rgba(0, 0, 0, 0.7);
+            }
+
+            #modalContent {
+                margin: 0.25rem;
+                max-height: 90vh;
+                border-radius: 0.75rem;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+                overflow: visible;
+            }
+
+            /* Modal header mobile enhancements */
+            .modal-header-mobile {
+                padding: 0.75rem 1rem;
+                border-radius: 0.75rem 0.75rem 0 0;
+            }
+
+            /* Modal body mobile improvements */
+            .modal-body-mobile {
+                padding: 1rem;
+            }
+
+            /* Form groups mobile spacing */
+            .form-group {
+                margin-bottom: 1.25rem;
+            }
+
+            /* Enhanced input styling for mobile */
+            .mobile-input-enhanced {
+                font-size: 16px; /* Prevents zoom on iOS */
+                border-radius: 0.5rem;
+                padding: 0.75rem 0.875rem;
+                border-width: 2px;
+                transition: all 0.2s ease;
+            }
+
+            .mobile-input-enhanced:focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                transform: translateY(-1px);
+            }
+
+            /* Mobile select enhancements */
+            .mobile-select-enhanced {
+                font-size: 16px;
+                padding: 0.75rem 0.875rem;
+                border-radius: 0.5rem;
+                border-width: 2px;
+                background-position: right 0.5rem center;
+                min-height: 2.75rem;
+            }
+
+            /* Mobile button enhancements */
+            .mobile-button-enhanced {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.875rem;
+                font-weight: 600;
+                border-radius: 0.5rem;
+                min-height: 2.75rem;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.375rem;
+            }
+
+            .mobile-button-enhanced:hover {
+                transform: translateY(-1px);
+            }
+
+            .mobile-button-enhanced:active {
+                transform: translateY(0);
+            }
+
+            /* Price category container mobile */
+            #hargaKategoriContainer {
+                max-height: 12rem;
+                padding: 0.5rem;
+                border-radius: 0.5rem;
+                background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+                border: 2px solid #bfdbfe;
+                box-shadow: inset 0 1px 3px rgba(59, 130, 246, 0.1);
+            }
+
+            #hargaKategoriContainer::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            #hargaKategoriContainer::-webkit-scrollbar-track {
+                background: #dbeafe;
+                border-radius: 3px;
+            }
+
+            #hargaKategoriContainer::-webkit-scrollbar-thumb {
+                background: #3b82f6;
+                border-radius: 3px;
+                border: 1px solid #dbeafe;
+            }
+
+            #hargaKategoriContainer::-webkit-scrollbar-thumb:hover {
+                background: #2563eb;
+            }
+
+            /* Mobile touch targets */
+            .mobile-touch-target {
+                min-height: 40px;
+                min-width: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Mobile icon sizing */
+            .mobile-icon-sm {
+                width: 0.875rem;
+                height: 0.875rem;
+            }
+
+            .mobile-icon-base {
+                width: 1rem;
+                height: 1rem;
+            }
+
+            .mobile-icon-lg {
+                width: 1.125rem;
+                height: 1.125rem;
+            }
+        }
+
+        /* Tablet specific improvements */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            #modalProduk {
+                padding: 0.375rem;
+            }
+
+            #modalContent {
+                margin: 0.375rem;
+                max-height: 85vh;
+                border-radius: 1rem;
+            }
+
+            .modal-header-mobile {
+                padding: 1rem 1.5rem;
+            }
+
+            .modal-body-mobile {
+                padding: 1.25rem 1.5rem;
+            }
+
+            .form-group {
+                margin-bottom: 1.5rem;
+            }
+
+            /* Tablet input styling */
+            .tablet-input-enhanced {
+                font-size: 1rem;
+                padding: 0.875rem 1rem;
+                border-radius: 0.75rem;
+                min-height: 3rem;
+            }
+
+            /* Tablet button styling */
+            .tablet-button-enhanced {
+                padding: 0.875rem 1.5rem;
+                font-size: 1rem;
+                min-height: 3.25rem;
+                border-radius: 0.75rem;
+            }
+        }
+
+        /* Enhanced modal animations */
+        @keyframes modalSlideInMobile {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes modalSlideInTablet {
+            from {
+                opacity: 0;
+                transform: translateY(-15px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Apply animations based on screen size */
+        @media (max-width: 767px) {
+            #modalContent {
+                animation: modalSlideInMobile 0.25s ease-out;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            #modalContent {
+                animation: modalSlideInTablet 0.3s ease-out;
+            }
+        }
+
+        /* Enhanced scrollbar for modal */
+        #modalContent::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #modalContent::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+
+        #modalContent::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        #modalContent::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Mobile-first form improvements */
+        @media (max-width: 767px) {
+            /* Stack form elements better on mobile */
+            .form-stack-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            /* Mobile form labels */
+            .form-label-mobile {
+                font-size: 1rem;
+                font-weight: 600;
+                color: #374151;
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            /* Mobile form inputs */
+            .form-input-mobile {
+                width: 100%;
+                padding: 0.875rem 1rem;
+                border: 2px solid #d1d5db;
+                border-radius: 0.75rem;
+                font-size: 1rem;
+                transition: all 0.2s ease;
+                background: #ffffff;
+            }
+
+            .form-input-mobile:focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                outline: none;
+            }
+
+            /* Mobile form buttons */
+            .form-button-mobile {
+                width: 100%;
+                padding: 1rem 1.5rem;
+                font-size: 1rem;
+                font-weight: 600;
+                border-radius: 0.75rem;
+                min-height: 3rem;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            /* Mobile price category rows */
+            .harga-row-mobile {
+                background: white;
+                border: 2px solid #dbeafe;
+                border-radius: 0.5rem;
+                padding: 0.75rem;
+                margin-bottom: 0.5rem;
+                box-shadow: 0 1px 3px rgba(59, 130, 246, 0.1);
+                transition: all 0.2s ease;
+            }
+
+            .harga-row-mobile:hover {
+                border-color: #3b82f6;
+                box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+                transform: translateY(-1px);
+            }
+
+            .harga-row-mobile input,
+            .harga-row-mobile select {
+                background: #fefbff;
+                border: 2px solid #c7d2fe;
+                border-radius: 0.375rem;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+                transition: all 0.2s ease;
+            }
+
+            .harga-row-mobile input:focus,
+            .harga-row-mobile select:focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                background: white;
+            }
+
+            .harga-row-mobile button {
+                background: #ef4444;
+                color: white;
+                border: none;
+                border-radius: 0.375rem;
+                padding: 0.375rem;
+                min-height: 2rem;
+                min-width: 2rem;
+                transition: all 0.2s ease;
+            }
+
+            .harga-row-mobile button:hover {
+                background: #dc2626;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Improved modal backdrop */
+        #modalProduk::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: -1;
+        }
+
+        /* Enhanced focus states for accessibility */
+        .modal-focus-enhanced:focus {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Mobile-specific modal utilities */
+        @media (max-width: 767px) {
+            /* Prevent body scroll when modal is open */
+            body.modal-open {
+                overflow: hidden;
+                position: fixed;
+                width: 100%;
+                height: 100%;
+            }
+
+            /* Modal content improvements */
+            #modalContent {
+                position: relative;
+                z-index: 50;
+                overflow: visible;
+            }
+
+            /* Enhanced modal close button */
+            .modal-close-enhanced {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                background: rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                width: 2.5rem;
+                height: 2.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-size: 1.25rem;
+                transition: all 0.2s ease;
+            }
+
+            .modal-close-enhanced:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: scale(1.05);
+            }
+
+            /* Mobile modal title */
+            .modal-title-mobile {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: #1f2937;
+                margin-bottom: 0.5rem;
+                line-height: 1.3;
+            }
+
+            /* Mobile modal subtitle */
+            .modal-subtitle-mobile {
+                font-size: 0.875rem;
+                color: #6b7280;
+                line-height: 1.4;
             }
         }
     </style>
