@@ -599,79 +599,79 @@
     </div>
 
     {{-- Modal Form Produk --}}
-<div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+<div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-1 sm:p-2 lg:p-4">
+    <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-4xl sm:max-w-3xl lg:max-w-2xl xl:max-w-3xl max-h-[95vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100" id="modalContent">
         {{-- Modal Header --}}
-        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-8 rounded-t-2xl">
+        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-2 sm:p-3 lg:p-4 rounded-t-xl sm:rounded-t-2xl">
             <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-4">
-                    <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
-                        <i class="fas fa-box text-white text-2xl"></i>
+                <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white/20 backdrop-blur-sm rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                        <i class="fas fa-box text-white text-sm sm:text-base lg:text-lg"></i>
                     </div>
-                    <div>
-                        <h2 id="modalTitle" class="text-2xl font-bold">Tambah Produk</h2>
-                        <p class="text-blue-100 text-sm mt-1">Kelola data produk dengan mudah</p>
+                    <div class="min-w-0 flex-1">
+                        <h2 id="modalTitle" class="text-base sm:text-lg lg:text-xl font-bold truncate">Tambah Produk</h2>
+                        <p class="text-blue-100 text-xs sm:text-sm mt-0.5 hidden sm:block">Kelola data produk dengan mudah</p>
                     </div>
                 </div>
-                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 hover:bg-white/20 transition-all duration-200 p-3 rounded-xl">
-                    <i class="fas fa-times text-2xl"></i>
+                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 hover:bg-white/20 transition-all duration-200 p-1 sm:p-2 rounded-lg sm:rounded-xl flex-shrink-0 touch-target">
+                    <i class="fas fa-times text-base sm:text-lg lg:text-xl"></i>
                 </button>
             </div>
         </div>
 
         {{-- Modal Body --}}
-        <div class="p-8">
+        <div class="p-2 sm:p-3 lg:p-4">
             <form id="formProduk" method="POST" action="{{ route('admin.produk.store') }}">
                 @csrf
                 <input type="hidden" name="_method" id="methodField">
                 <input type="hidden" name="id" id="produkId">
 
-                <div class="space-y-8">
+                <div class="space-y-3 sm:space-y-4 lg:space-y-5">
                     {{-- Nama Produk --}}
                     <div>
-                        <label for="nama" class="block text-lg font-bold text-gray-800 mb-3">
-                            <i class="fas fa-tag mr-3 text-blue-500"></i>Nama Produk
+                        <label for="nama" class="block text-sm sm:text-base font-bold text-gray-800 mb-1 sm:mb-2">
+                            <i class="fas fa-tag mr-1 sm:mr-2 text-blue-500 text-sm"></i>Nama Produk
                         </label>
                         <div class="relative">
                             <input
                                 type="text"
                                 name="nama"
                                 id="nama"
-                                class="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm text-lg"
+                                class="w-full pl-8 sm:pl-10 pr-3 py-2 sm:py-3 border-2 border-gray-200 rounded-lg sm:rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm text-sm sm:text-base mobile-input touch-target"
                                 placeholder="Masukkan nama produk..."
                                 required
                                 oninput="capitalizeFirstLetter(this)"
                             >
-                            <i class="fas fa-tag absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+                            <i class="fas fa-tag absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm sm:text-base"></i>
                         </div>
                     </div>
 
                     {{-- Harga Kategori Container --}}
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-3">
-                            <i class="fas fa-tags mr-2 text-green-500"></i>Daftar Harga & Satuan
+                        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
+                            <i class="fas fa-tags mr-1 sm:mr-2 text-green-500 text-xs sm:text-sm"></i>Daftar Harga & Satuan
                         </label>
-                        <div id="hargaKategoriContainer" class="space-y-4"></div>
+                        <div id="hargaKategoriContainer" class="space-y-2 sm:space-y-3 max-h-48 sm:max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"></div>
 
                         <button
                             type="button"
                             onclick="tambahHargaKategoriRow()"
-                            class="w-full mt-3 bg-green-50 border-2 border-dashed border-green-300 text-green-700 px-4 py-3 rounded-lg hover:bg-green-100 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center"
+                            class="w-full mt-2 sm:mt-3 bg-green-50 border-2 border-dashed border-green-300 text-green-700 px-2 sm:px-3 py-1 sm:py-2 rounded-md sm:rounded-lg hover:bg-green-100 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center touch-target"
                         >
-                            <i class="fas fa-plus mr-2"></i>
-                            Tambah Harga & Satuan
+                            <i class="fas fa-plus mr-1 sm:mr-2 text-xs sm:text-sm"></i>
+                            <span class="text-xs sm:text-sm">Tambah Harga & Satuan</span>
                         </button>
                     </div>
 
                     {{-- Status Produk --}}
                     <div>
-                        <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">
-                            <i class="fas fa-info-circle mr-2 text-purple-500"></i>Status Produk
+                        <label for="status" class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-info-circle mr-1 sm:mr-2 text-purple-500 text-xs sm:text-sm"></i>Status Produk
                         </label>
                         <select
                             name="status"
                             id="status"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white transition-all duration-200"
+                            class="w-full px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white transition-all duration-200 touch-target"
                             required
                         >
                             <option value="tersedia">✅ Tersedia</option>
@@ -681,19 +681,19 @@
                 </div>
 
                 {{-- Modal Footer --}}
-                <div class="flex flex-col-reverse sm:flex-row gap-4 mt-12 pt-8 border-t-2 border-gray-100">
+                <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-5 lg:mt-6 pt-3 sm:pt-4 lg:pt-5 border-t-2 border-gray-100">
                     <button
                         type="button"
                         onclick="hideModal()"
-                        class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-8 py-4 rounded-xl hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                        class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-3 sm:px-4 lg:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target"
                     >
-                        <i class="fas fa-times mr-3"></i>Batal
+                        <i class="fas fa-times mr-1 sm:mr-2 text-sm"></i>Batal
                     </button>
                     <button
                         type="submit"
-                        class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                        class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 sm:px-4 lg:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target"
                     >
-                        <i class="fas fa-save mr-3"></i>Simpan Produk
+                        <i class="fas fa-save mr-1 sm:mr-2 text-sm"></i>Simpan Produk
                     </button>
                 </div>
             </form>
@@ -809,7 +809,7 @@
     function tambahHargaKategoriRow(harga = '', kategori = '') {
         const container = document.getElementById('hargaKategoriContainer');
         const row = document.createElement('div');
-        row.className = 'bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3 harga-row';
+        row.className = 'bg-gray-50 border border-gray-200 rounded-md sm:rounded-lg p-2 sm:p-3 space-y-2 sm:space-y-3 harga-row';
 
         let formattedHarga = harga ? new Intl.NumberFormat('id-ID', {
             style: 'currency',
@@ -819,21 +819,21 @@
 
         row.innerHTML = `
             <div class="flex items-center justify-between">
-                <label class="block text-sm font-medium text-gray-700">
-                    <i class="fas fa-money-bill mr-2 text-green-500"></i>Harga
+                <label class="block text-xs sm:text-sm font-medium text-gray-700">
+                    <i class="fas fa-money-bill mr-1 sm:mr-2 text-green-500 text-xs sm:text-sm"></i>Harga
                 </label>
-                <button type="button" class="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50 transition-colors duration-200" onclick="hapusRow(this)" title="Hapus">
-                    <i class="fas fa-trash text-sm"></i>
+                <button type="button" class="text-red-500 hover:text-red-700 p-0.5 sm:p-1 rounded-full hover:bg-red-50 transition-colors duration-200 touch-target" onclick="hapusRow(this)" title="Hapus">
+                    <i class="fas fa-trash text-xs sm:text-sm"></i>
                 </button>
             </div>
-            <input type="text" name="harga_kategori[]" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" placeholder="Masukkan harga (Rp)" value="${formattedHarga}" oninput="formatRupiah(this)" required>
+            <input type="text" name="harga_kategori[]" class="w-full px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 mobile-input touch-target text-sm sm:text-base" placeholder="Masukkan harga (Rp)" value="${formattedHarga}" oninput="formatRupiah(this)" required>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                    <i class="fas fa-tag mr-2 text-blue-500"></i>Satuan
+                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
+                    <i class="fas fa-tag mr-1 sm:mr-2 text-blue-500 text-xs sm:text-sm"></i>Satuan
                 </label>
-                <div class="flex gap-2">
-                    <select name="kategori_harga[]" class="kategoriSelect flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all duration-200" required>
+                <div class="flex gap-1 sm:gap-2">
+                    <select name="kategori_harga[]" class="kategoriSelect flex-1 px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white transition-all duration-200 touch-target text-xs sm:text-sm" required>
                         <option value="" disabled ${kategori === '' ? 'selected' : ''}>📋 Pilih Satuan</option>
                         <option value="Bungkus" ${kategori === 'Bungkus' ? 'selected' : ''}>📦 Bungkus</option>
                         <option value="Batang" ${kategori === 'Batang' ? 'selected' : ''}>🪵 Batang</option>
@@ -844,8 +844,8 @@
                         <option value="Dus" ${kategori === 'Dus' ? 'selected' : ''}>📦 Dus</option>
                         <option value="Kg" ${kategori === 'Kg' ? 'selected' : ''}>⚖️ Kg</option>
                     </select>
-                    <button type="button" onclick="convertToInput(this)" class="px-3 py-3 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 whitespace-nowrap" title="Edit Satuan">
-                        <i class="fas fa-edit text-sm"></i>
+                    <button type="button" onclick="convertToInput(this)" class="px-1 sm:px-2 py-1 sm:py-2 bg-blue-50 text-blue-600 rounded-md sm:rounded-lg hover:bg-blue-100 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 whitespace-nowrap touch-target" title="Edit Satuan">
+                        <i class="fas fa-edit text-xs sm:text-sm"></i>
                     </button>
                 </div>
             </div>
@@ -1455,10 +1455,10 @@
             }
         }
 
-        /* Responsive modal improvements */
+        /* Compact modal improvements */
         @media (max-width: 768px) {
             .modal-mobile {
-                margin: 0.5rem;
+                margin: 0.25rem;
                 max-height: 95vh;
                 border-radius: 0.5rem;
             }
@@ -1467,9 +1467,71 @@
                 max-height: 90vh;
                 overflow-y: auto;
             }
+
+            /* Enhanced compact modal responsiveness */
+            #modalProduk {
+                align-items: flex-start;
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+
+            #modalContent {
+                max-height: 90vh;
+                border-radius: 0.75rem;
+                margin: 0 0.25rem;
+            }
+
+            /* Better modal backdrop */
+            #modalProduk.hidden {
+                display: none;
+            }
+
+            #modalProduk:not(.hidden) {
+                display: flex;
+            }
         }
 
-        /* Better touch targets for mobile */
+        /* Enhanced modal animations */
+        #modalContent {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Improved scrollbar for modal */
+        #modalContent::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #modalContent::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 2px;
+        }
+
+        #modalContent::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
+        #modalContent::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Compact touch targets */
+        .touch-target {
+            min-height: 40px;
+            min-width: 40px;
+        }
+
         @media (max-width: 768px) {
             .touch-target {
                 min-height: 44px;
@@ -1478,8 +1540,137 @@
 
             button, .btn {
                 min-height: 44px;
-                padding: 0.5rem 1rem;
+                padding: 0.375rem 0.75rem;
             }
+
+            /* Compact mobile input improvements */
+            .mobile-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+                border-radius: 0.5rem;
+            }
+
+            /* Compact modal form spacing */
+            .modal-form-section {
+                margin-bottom: 0.75rem;
+            }
+
+            /* Compact modal header on mobile */
+            .modal-header-mobile {
+                padding: 0.75rem;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            }
+
+            /* Compact modal body spacing */
+            .modal-body-mobile {
+                padding: 0.75rem;
+            }
+
+            /* Compact button layout in modal */
+            .modal-buttons-mobile {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .modal-buttons-mobile button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Enhanced compact responsive utilities */
+        @media (max-width: 480px) {
+            /* Extra compact modal */
+            #modalContent {
+                margin: 0 0.125rem;
+                border-radius: 0.5rem;
+            }
+
+            .modal-header-mobile {
+                padding: 0.5rem;
+            }
+
+            .modal-body-mobile {
+                padding: 0.5rem;
+            }
+
+            /* Stack modal elements vertically */
+            .modal-stack-mobile {
+                flex-direction: column;
+                gap: 0.375rem;
+            }
+
+            /* Compact modal buttons */
+            .modal-compact-button {
+                padding: 0.375rem 0.5rem;
+                font-size: 0.75rem;
+                min-height: 2.25rem;
+            }
+
+            /* Compact form elements */
+            .modal-form-compact {
+                gap: 0.5rem;
+            }
+
+            /* Compact input fields */
+            .input-compact {
+                padding: 0.375rem 0.5rem;
+                font-size: 0.875rem;
+                border-radius: 0.375rem;
+            }
+
+            /* Compact labels */
+            .label-compact {
+                font-size: 0.75rem;
+                margin-bottom: 0.25rem;
+            }
+        }
+
+        /* Ultra-compact for very small screens */
+        @media (max-width: 360px) {
+            #modalContent {
+                margin: 0 0.0625rem;
+                border-radius: 0.375rem;
+            }
+
+            .modal-header-mobile {
+                padding: 0.375rem;
+            }
+
+            .modal-body-mobile {
+                padding: 0.375rem;
+            }
+
+            .modal-compact-button {
+                padding: 0.25rem 0.375rem;
+                font-size: 0.6875rem;
+                min-height: 2rem;
+            }
+
+            .input-compact {
+                padding: 0.25rem 0.375rem;
+                font-size: 0.8125rem;
+                border-radius: 0.25rem;
+            }
+
+            .label-compact {
+                font-size: 0.6875rem;
+                margin-bottom: 0.1875rem;
+            }
+        }
+
+        /* Smooth scrolling for modal content */
+        #modalContent {
+            scroll-behavior: smooth;
+        }
+
+        /* Enhanced focus states for accessibility */
+        .touch-target:focus,
+        .mobile-input:focus,
+        button:focus,
+        input:focus,
+        select:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
         }
 
         /* Responsive pagination */
