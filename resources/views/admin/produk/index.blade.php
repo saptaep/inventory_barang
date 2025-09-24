@@ -33,62 +33,125 @@
             </div>
         </div>
 
-        {{-- Filter dan Action Buttons --}}
-        <div class="mb-4 space-y-3">
-            {{-- Search and Filter Form --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
-                <form method="GET" class="space-y-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 filter-grid">
-                        <div class="sm:col-span-2 lg:col-span-2">
-                            <label class="block text-xs font-medium text-gray-700 mb-1">
-                                <i class="fas fa-search mr-1 text-blue-500"></i>Pencarian Produk
-                            </label>
-                            <div class="relative">
-                                <input
-                                    type="text"
-                                    name="search"
-                                    placeholder="Ketik nama produk yang dicari..."
-                                    value="{{ request('search') }}"
-                                    class="w-full pl-8 pr-2 py-2 border border-gray-200 rounded-md focus:ring-1 focus:ring-blue-500/20 focus:border-blue-500 text-xs transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
-                                >
-                                <i class="fas fa-search absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs"></i>
-                            </div>
-                        </div>
-                        <div class="flex items-end gap-1">
-                            <div class="flex-1">
-                                <label class="block text-xs font-medium text-gray-700 mb-1">
-                                    <i class="fas fa-filter mr-1 text-green-500"></i>Status Produk
+            {{-- Filter dan Action Buttons --}}
+            <div class="mb-4 space-y-3">
+                {{-- Search and Filter Form --}}
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4">
+                    <form method="GET" class="space-y-3">
+                        {{-- Mobile Layout - Stack vertically --}}
+                        <div class="block lg:hidden space-y-4">
+                            {{-- Search Input - Mobile --}}
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">
+                                    <i class="fas fa-search mr-2 text-blue-500"></i>Pencarian Produk
                                 </label>
-                                <select name="status_filter" class="w-full h-8 px-2 py-2 border border-gray-200 rounded-md focus:ring-1 focus:ring-green-500/20 focus:border-green-500 text-xs bg-gray-50 focus:bg-white transition-all duration-300 shadow-sm leading-tight" style="height: 32px; box-sizing: border-box;">
+                                <div class="relative">
+                                    <input
+                                        type="text"
+                                        name="search"
+                                        placeholder="Ketik nama produk..."
+                                        value="{{ request('search') }}"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
+                                    >
+                                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                                </div>
+                            </div>
+
+                            {{-- Status Filter - Mobile --}}
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">
+                                    <i class="fas fa-filter mr-2 text-green-500"></i>Status Produk
+                                </label>
+                                <select name="status_filter" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500/20 focus:border-green-500 text-sm bg-gray-50 focus:bg-white transition-all duration-300 shadow-sm">
                                     <option value="">📋 Semua Status</option>
                                     <option value="tersedia" {{ request('status_filter') == 'tersedia' ? 'selected' : '' }}>✅ Tersedia</option>
                                     <option value="tidak tersedia" {{ request('status_filter') == 'tidak tersedia' ? 'selected' : '' }}>❌ Tidak Tersedia</option>
                                 </select>
                             </div>
-                            <button type="submit" class="h-8 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 rounded-md hover:from-blue-700 hover:to-blue-800 focus:ring-1 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium shadow-sm hover:shadow-md transform hover:-translate-y-0.5 leading-tight" style="height: 32px; box-sizing: border-box; min-width: 60px;">
-                                <i class="fas fa-search mr-1 text-xs"></i>Cari
-                            </button>
-                            <a href="{{ route('admin.produk.index') }}" class="h-8 px-2 py-2 bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200 focus:ring-1 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 text-xs shadow-sm hover:shadow-md leading-tight" style="height: 32px; box-sizing: border-box; width: 32px;">
-                                <i class="fas fa-times text-xs"></i>
-                            </a>
+
+                            {{-- Action Buttons - Mobile --}}
+                            <div class="flex items-center gap-3">
+                                <button type="submit" class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 focus:ring-2 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 text-sm font-medium shadow-sm hover:shadow-md">
+                                    <i class="fas fa-search mr-2"></i>Cari
+                                </button>
+                                <a href="{{ route('admin.produk.index') }}" class="flex-shrink-0 w-12 h-12 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 flex items-center justify-center shadow-sm hover:shadow-md">
+                                    <i class="fas fa-times text-sm"></i>
+                                </a>
+                            </div>
+
+                            {{-- Statistics - Mobile --}}
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2 flex-1">
+                                    <i class="fas fa-check-circle text-green-500 text-sm"></i>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-medium text-green-700">Tersedia</span>
+                                        <span class="text-sm font-bold text-green-800">{{ $produk->where('status', 'tersedia')->count() }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 flex-1">
+                                    <i class="fas fa-times-circle text-red-500 text-sm"></i>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-medium text-red-700">Tidak Tersedia</span>
+                                        <span class="text-sm font-bold text-red-800">{{ $produk->where('status', 'tidak tersedia')->count() }}</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        {{-- Statistics - Aligned with buttons --}}
-                        <div class="flex items-center justify-end gap-2 mt-1">
-                            <div class="flex items-center gap-1 bg-green-50 border border-green-200 rounded-md px-2 py-1">
-                                <i class="fas fa-check-circle text-green-500 text-xs"></i>
-                                <span class="text-xs font-medium text-green-700">Tersedia:</span>
-                                <span class="text-xs font-bold text-green-800">{{ $produk->where('status', 'tersedia')->count() }}</span>
-                            </div>
-                            <div class="flex items-center gap-1 bg-red-50 border border-red-200 rounded-md px-2 py-1">
-                                <i class="fas fa-times-circle text-red-500 text-xs"></i>
-                                <span class="text-xs font-medium text-red-700">Tidak Tersedia:</span>
-                                <span class="text-xs font-bold text-red-800">{{ $produk->where('status', 'tidak tersedia')->count() }}</span>
+                        {{-- Desktop Layout - Grid --}}
+                        <div class="hidden lg:block">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 filter-grid">
+                                <div class="sm:col-span-2 lg:col-span-2">
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">
+                                        <i class="fas fa-search mr-1 text-blue-500"></i>Pencarian Produk
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            type="text"
+                                            name="search"
+                                            placeholder="Ketik nama produk yang dicari..."
+                                            value="{{ request('search') }}"
+                                            class="w-full pl-8 pr-2 py-2 border border-gray-200 rounded-md focus:ring-1 focus:ring-blue-500/20 focus:border-blue-500 text-xs transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
+                                        >
+                                        <i class="fas fa-search absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-end gap-1">
+                                    <div class="flex-1">
+                                        <label class="block text-xs font-medium text-gray-700 mb-1">
+                                            <i class="fas fa-filter mr-1 text-green-500"></i>Status Produk
+                                        </label>
+                                        <select name="status_filter" class="w-full h-8 px-2 py-2 border border-gray-200 rounded-md focus:ring-1 focus:ring-green-500/20 focus:border-green-500 text-xs bg-gray-50 focus:bg-white transition-all duration-300 shadow-sm leading-tight" style="height: 32px; box-sizing: border-box;">
+                                            <option value="">📋 Semua Status</option>
+                                            <option value="tersedia" {{ request('status_filter') == 'tersedia' ? 'selected' : '' }}>✅ Tersedia</option>
+                                            <option value="tidak tersedia" {{ request('status_filter') == 'tidak tersedia' ? 'selected' : '' }}>❌ Tidak Tersedia</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="h-8 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 rounded-md hover:from-blue-700 hover:to-blue-800 focus:ring-1 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium shadow-sm hover:shadow-md transform hover:-translate-y-0.5 leading-tight" style="height: 32px; box-sizing: border-box; min-width: 60px;">
+                                        <i class="fas fa-search mr-1 text-xs"></i>Cari
+                                    </button>
+                                    <a href="{{ route('admin.produk.index') }}" class="h-8 px-2 py-2 bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200 focus:ring-1 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 text-xs shadow-sm hover:shadow-md leading-tight" style="height: 32px; box-sizing: border-box; width: 32px;">
+                                        <i class="fas fa-times text-xs"></i>
+                                    </a>
+                                </div>
+
+                                {{-- Statistics - Desktop --}}
+                                <div class="flex items-center justify-end gap-2 mt-1">
+                                    <div class="flex items-center gap-1 bg-green-50 border border-green-200 rounded-md px-2 py-1">
+                                        <i class="fas fa-check-circle text-green-500 text-xs"></i>
+                                        <span class="text-xs font-medium text-green-700">Tersedia:</span>
+                                        <span class="text-xs font-bold text-green-800">{{ $produk->where('status', 'tersedia')->count() }}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 bg-red-50 border border-red-200 rounded-md px-2 py-1">
+                                        <i class="fas fa-times-circle text-red-500 text-xs"></i>
+                                        <span class="text-xs font-medium text-red-700">Tidak Tersedia:</span>
+                                        <span class="text-xs font-bold text-red-800">{{ $produk->where('status', 'tidak tersedia')->count() }}</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </form>
-            </div>
+                    </form>
+                </div>
 
             {{-- Action Buttons --}}
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
@@ -412,7 +475,7 @@
             </div>
 
             {{-- Mobile Card View (sm and below) --}}
-            <div class="md:hidden space-y-2">
+            <div class="md:hidden space-y-3">
                 @foreach ($produk as $index => $item)
                 @php
                     $hargaKategoriArray = $item->hargaKategori->map(function ($h) {
@@ -429,28 +492,28 @@
                         "hargaKategori" => $hargaKategoriArray
                     ]), ENT_QUOTES, 'UTF-8');
                 @endphp
-                <div class="bg-white border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+                <div class="bg-white border-2 border-blue-600 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
                     {{-- Card Header --}}
-                    <div class="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 p-2 text-white">
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-b-2 border-blue-600 p-3 text-gray-800">
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center space-x-1">
-                                <div class="w-5 h-5 bg-white/20 backdrop-blur-sm rounded-md flex items-center justify-center text-xs font-bold shadow-sm">
+                            <div class="flex items-center space-x-2 flex-1 min-w-0">
+                                <div class="w-6 h-6 bg-blue-600 rounded-lg flex items-center justify-center text-xs font-bold text-white shadow-sm">
                                     {{ $index + 1 }}
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="font-bold text-sm text-white truncate">{{ $item->nama }}</h3>
+                                    <h3 class="font-bold text-sm text-gray-900 truncate leading-tight">{{ $item->nama }}</h3>
                                     <div class="flex items-center mt-0.5">
-                                        <i class="fas fa-box mr-1 text-blue-200 text-xs"></i>
-                                        <span class="text-blue-100 text-xs font-medium">Produk</span>
+                                        <i class="fas fa-box mr-1 text-gray-600 text-xs"></i>
+                                        <span class="text-gray-600 text-xs font-medium">Produk</span>
                                     </div>
                                 </div>
                             </div>
                             @if($item->status === 'tersedia')
-                                <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-green-400/80 text-white border border-green-300/50 backdrop-blur-sm">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-300">
                                     <i class="fas fa-check-circle mr-1 text-xs"></i>Tersedia
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-red-400/80 text-white border border-red-300/50 backdrop-blur-sm">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-300">
                                     <i class="fas fa-times-circle mr-1 text-xs"></i>Tidak Tersedia
                                 </span>
                             @endif
@@ -458,43 +521,45 @@
                     </div>
 
                     {{-- Card Body --}}
-                    <div class="p-2 space-y-2">
+                    <div class="p-3 space-y-3">
                         {{-- Price Information --}}
                         <div>
-                            <h4 class="text-xs font-medium text-gray-800 mb-1 flex items-center">
-                                <i class="fas fa-tags mr-1 text-purple-500 text-xs"></i>
+                            <h4 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
+                                <i class="fas fa-tags mr-2 text-gray-600"></i>
                                 Daftar Harga & Satuan
                             </h4>
-                            <div class="space-y-1">
+                            <div class="space-y-2">
                                 @foreach ($item->hargaKategori as $harga)
-                                    <div class="flex items-center justify-between bg-gradient-to-r from-gray-50 to-blue-50 rounded-md px-2 py-1 border border-gray-100 shadow-sm">
-                                        <div class="flex items-center space-x-1 min-w-0 flex-1">
-                                            <div class="w-4 h-4 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center shadow-sm flex-shrink-0">
+                                    <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 border border-gray-200">
+                                        <div class="flex items-center space-x-2 min-w-0 flex-1">
+                                            <div class="w-5 h-5 bg-blue-600 rounded-md flex items-center justify-center shadow-sm flex-shrink-0">
                                                 <i class="fas fa-money-bill text-white text-xs"></i>
                                             </div>
-                                            <span class="text-sm font-medium text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
+                                            <span class="text-sm font-bold text-gray-900">Rp {{ number_format($harga->harga, 0, ',', '.') }}</span>
                                         </div>
-                                        <span class="text-xs bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 px-1 py-0.5 rounded-full font-medium border border-blue-200 shadow-sm whitespace-nowrap flex-shrink-0">{{ $harga->kategori }}</span>
+                                        <span class="text-xs bg-gray-200 text-gray-800 px-2 py-1 rounded-full font-medium border border-gray-300 whitespace-nowrap flex-shrink-0">{{ $harga->kategori }}</span>
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
                         {{-- Actions --}}
-                        <div class="flex space-x-1 pt-1 border-t border-gray-100">
+                        <div class="flex items-center justify-center pt-1 border-t border-gray-200" style="gap: 6px;">
                             <button
                                 onclick='openModal("edit", {!! $produkJson !!})'
-                                class="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-2 py-1 rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[28px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5 text-xs"
+                                class="bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-1 transition-all duration-300 font-medium flex items-center justify-center shadow-sm text-xs"
+                                style="width: 55px; height: 24px;"
                             >
                                 <i class="fas fa-edit mr-1 text-xs"></i>Edit
                             </button>
-                            <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="flex-1">
+                            <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
                                 <button
                                     type="button"
                                     onclick="confirmDelete('{{ route('admin.produk.destroy', $item->id) }}')"
-                                    class="w-full bg-gradient-to-r from-red-400 to-red-500 text-white px-2 py-1 rounded-md hover:from-red-500 hover:to-red-600 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-2 transition-all duration-300 font-medium min-h-[28px] flex items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5 text-xs"
+                                    class="bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700 focus:ring-1 focus:ring-red-500/30 focus:ring-offset-1 transition-all duration-300 font-medium flex items-center justify-center shadow-sm text-xs"
+                                    style="width: 55px; height: 24px;"
                                 >
                                     <i class="fas fa-trash mr-1 text-xs"></i>Hapus
                                 </button>
@@ -1144,27 +1209,29 @@
 
             /* Mobile card improvements */
             .mobile-card {
-                margin-bottom: 0.5rem;
-                border-radius: 0.5rem;
+                margin-bottom: 0.75rem;
+                border-radius: 1rem;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             }
 
             .mobile-card-compact {
-                padding: 0.5rem;
+                padding: 0.75rem;
             }
 
             .mobile-card-header {
-                padding: 0.75rem;
+                padding: 1rem;
             }
 
             .mobile-card-body {
-                padding: 0.75rem;
+                padding: 1rem;
             }
 
             /* Mobile button improvements */
             .mobile-button {
-                padding: 0.375rem 0.75rem;
-                font-size: 0.75rem;
-                min-height: 2rem;
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+                min-height: 2.5rem;
+                border-radius: 0.75rem;
             }
 
             /* Mobile text improvements */
@@ -1174,6 +1241,58 @@
 
             .mobile-text-xs {
                 font-size: 0.75rem;
+            }
+
+            /* Enhanced mobile card styling */
+            .mobile-card-enhanced {
+                border-radius: 1.25rem;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .mobile-card-enhanced:hover {
+                transform: translateY(-2px) scale(1.01);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            }
+
+            /* Mobile gradient enhancements */
+            .mobile-gradient-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+                position: relative;
+                overflow: hidden;
+            }
+
+            .mobile-gradient-header::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -50%;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+                transform: rotate(45deg);
+            }
+
+            /* Mobile price styling */
+            .mobile-price-enhanced {
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                border-radius: 0.75rem;
+                padding: 0.75rem 1rem;
+                box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3);
+            }
+
+            /* Mobile action buttons */
+            .mobile-action-enhanced {
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                border-radius: 0.75rem;
+                font-weight: 600;
+                min-height: 2.75rem;
+                box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+            }
+
+            .mobile-action-enhanced:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
             }
         }
 
