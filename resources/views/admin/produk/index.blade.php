@@ -833,7 +833,6 @@
 @push('scripts')
 {{-- Add CSS and JS links --}}
 <link rel="stylesheet" href="{{ asset('css/admin-produk-index.css') }}">
-<script src="{{ asset('js/admin-produk-form.js') }}"></script>
 <script src="{{ asset('js/admin-produk-index.js') }}"></script>
 @endpush
 

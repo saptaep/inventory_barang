@@ -367,25 +367,6 @@
     }
 }
 
-/* Improved scrollbar for modal */
-#modalContent::-webkit-scrollbar {
-    width: 4px;
-}
-
-#modalContent::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 2px;
-}
-
-#modalContent::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 2px;
-}
-
-#modalContent::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
-
 /* Compact touch targets */
 .touch-target {
     min-height: 40px;
