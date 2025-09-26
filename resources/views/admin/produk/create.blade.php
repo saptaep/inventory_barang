@@ -1,121 +1,103 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="container mx-auto p-10">
-    <h1 class="text-3xl font-semibold mb-6">Tambah Produk Baru</h1>
-
-    <div class="bg-white rounded-lg shadow-lg p-6">
-        <form action="{{ route('admin.produk.store') }}" method="POST">
-            @csrf
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <!-- Nama Produk -->
+<div class="max-w-3xl mx-auto bg-white rounded-xl shadow-xl p-4 sm:p-6 lg:p-8">
+    {{-- Header --}}
+    <div
+        class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-4 rounded-t-lg -mx-4 -mt-4 mb-6 sm:-mx-6 lg:-mx-8 sm:rounded-t-xl lg:rounded-t-2xl">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center shadow-md">
+                    <i class="fas fa-box text-white text-lg"></i>
+                </div>
                 <div>
-                    <label for="nama" class="block text-sm font-medium text-gray-700">Nama Produk</label>
-                    <input type="text" name="nama" id="nama" required
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500"
-                        value="{{ old('nama') }}">
-                    @error('nama')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Status -->
-                <div>
-                    <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
-                    <select name="status" id="status" required
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500">
-                        <option value="tersedia" {{ old('status') == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
-                        <option value="tidak tersedia" {{ old('status') == 'tidak tersedia' ? 'selected' : '' }}>Tidak Tersedia</option>
-                    </select>
-                    @error('status')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
+                    <h2 class="text-xl font-bold leading-tight">Tambah Produk</h2>
+                    <p class="text-blue-100 text-sm">Kelola data produk dengan mudah</p>
                 </div>
             </div>
-
-            <!-- Harga Kategori -->
-            <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Harga per Kategori</label>
-                <div id="hargaKategoriContainer" class="space-y-3">
-                    <!-- Default row -->
-                    <div class="flex flex-col md:flex-row gap-3 harga-row">
-                        <div class="flex-1">
-                            <input type="number" name="harga[]" placeholder="Harga (Rp)" required
-                                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500">
-                        </div>
-                        <div class="flex-1">
-                            <select name="kategori[]" required
-                                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500">
-                                <option value="">Pilih Kategori</option>
-                                <option value="Bungkus">Bungkus</option>
-                                <option value="Batang">Batang</option>
-                                <option value="Botol">Botol</option>
-                                <option value="Slop">Slop</option>
-                                <option value="Rtg">Rtg</option>
-                                <option value="Butir">Butir</option>
-                                <option value="Dus">Dus</option>
-                                <option value="Kg">Kg</option>
-                            </select>
-                        </div>
-                        <button type="button" onclick="hapusRow(this)" class="text-red-500 hover:text-red-700 px-3">
-                            ×
-                        </button>
-                    </div>
-                </div>
-                <button type="button" onclick="tambahHargaKategoriRow()" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">
-                    + Tambah Harga Kategori
-                </button>
-            </div>
-
-            <div class="flex items-center justify-end space-x-4">
-                <a href="{{ route('admin.produk.index') }}" class="text-gray-600 hover:text-gray-800">
-                    Batal
-                </a>
-                <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
-                    Simpan Produk
-                </button>
-            </div>
-        </form>
+            <a href="{{ route('admin.produk.index') }}"
+                class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition font-semibold text-sm">
+                <i class="fas fa-arrow-left mr-1"></i> Kembali
+            </a>
+        </div>
     </div>
-</div>
 
-@section('scripts')
-<script>
-    function tambahHargaKategoriRow() {
-        const container = document.getElementById('hargaKategoriContainer');
-        const row = document.createElement('div');
-        row.className = 'flex flex-col md:flex-row gap-3 harga-row';
-        row.innerHTML = `
-            <div class="flex-1">
-                <input type="number" name="harga[]" placeholder="Harga (Rp)" required
-                    class="w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500">
+    {{-- Form --}}
+    <form method="POST" action="{{ route('admin.produk.store') }}">
+        @csrf
+        <div class="space-y-5">
+            {{-- Nama Produk --}}
+            <div class="form-group">
+                <label for="nama" class="block text-sm font-bold text-gray-800 mb-2">
+                    <i class="fas fa-tag mr-2 text-blue-500"></i> Nama Produk
+                </label>
+                <div class="relative">
+                    <input type="text" name="nama" id="nama"
+                        class="w-full pl-10 pr-3 py-3 border-2 border-gray-200 rounded-lg 
+                               focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 
+                               transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
+                        placeholder="Masukkan nama produk..." required oninput="capitalizeFirstLetter(this)">
+                    <i
+                        class="fas fa-tag absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
             </div>
-            <div class="flex-1">
-                <select name="kategori[]" required
-                    class="w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500">
-                    <option value="">Pilih Kategori</option>
-                    <option value="Bungkus">Bungkus</option>
-                    <option value="Batang">Batang</option>
-                    <option value="Botol">Botol</option>
-                    <option value="Slop">Slop</option>
-                    <option value="Rtg">Rtg</option>
-                    <option value="Butir">Butir</option>
-                    <option value="Dus">Dus</option>
-                    <option value="Kg">Kg</option>
+
+            {{-- Harga Kategori --}}
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-tags mr-2 text-green-500"></i> Daftar Harga & Satuan
+                </label>
+                <div id="hargaKategoriContainer"
+                    class="space-y-2 max-h-60 overflow-y-auto 
+                           scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-50 
+                           border-2 border-blue-100 rounded-lg p-3 bg-gradient-to-br from-blue-50 to-indigo-50">
+                    {{-- baris harga kategori akan ditambahkan via JS --}}
+                </div>
+
+                <button type="button" onclick="tambahHargaKategoriRow()"
+                    class="w-full mt-3 bg-green-50 border-2 border-dashed border-green-300 
+                           text-green-700 px-3 py-2 rounded-lg hover:bg-green-100 
+                           focus:ring-2 focus:ring-green-500 transition-all duration-200 flex items-center justify-center">
+                    <i class="fas fa-plus mr-2"></i> Tambah Harga & Satuan
+                </button>
+            </div>
+
+            {{-- Status --}}
+            <div class="form-group">
+                <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-info-circle mr-2 text-purple-500"></i> Status Produk
+                </label>
+                <select name="status" id="status"
+                    class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg 
+                           focus:ring-2 focus:ring-purple-500 focus:border-transparent 
+                           bg-white transition-all duration-200" required>
+                    <option value="tersedia">✅ Tersedia</option>
+                    <option value="tidak tersedia">❌ Tidak Tersedia</option>
                 </select>
             </div>
-            <button type="button" onclick="hapusRow(this)" class="text-red-500 hover:text-red-700 px-3">
-                ×
-            </button>
-        `;
-        container.appendChild(row);
-    }
+        </div>
 
-    function hapusRow(btn) {
-        if (document.querySelectorAll('.harga-row').length > 1) {
-            btn.closest('.harga-row').remove();
-        }
-    }
-</script>
+        {{-- Footer --}}
+        <div class="flex flex-col sm:flex-row gap-3 mt-8">
+            <a href="{{ route('admin.produk.index') }}"
+                class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 
+                       px-4 py-3 rounded-lg hover:from-gray-200 hover:to-gray-300 
+                       focus:ring-4 focus:ring-gray-500/30 transition font-semibold text-sm 
+                       shadow-md hover:shadow-lg flex items-center justify-center">
+                <i class="fas fa-times mr-2"></i> Batal
+            </a>
+            <button type="submit"
+                class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white 
+                       px-4 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 
+                       focus:ring-4 focus:ring-blue-500/30 transition font-semibold text-sm 
+                       shadow-md hover:shadow-lg flex items-center justify-center">
+                <i class="fas fa-save mr-2"></i> Simpan Produk
+            </button>
+        </div>
+    </form>
+</div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/admin-produk-form.js') }}"></script>
+@endpush

@@ -2,11 +2,6 @@
 
 @section('content')
 
-{{-- Add CSS and JS links --}}
-<link rel="stylesheet" href="{{ asset('css/admin-produk-index.css') }}">
-<script src="{{ asset('js/admin-produk-index.js') }}"></script>
-
-
 <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
     <div class="w-full mx-auto p-2 sm:p-3 lg:p-4 container">
         {{-- Header --}}
@@ -166,11 +161,14 @@
                     Aksi Cepat
                 </h3>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 filter-buttons">
-                    <button onclick="openModal('tambah')" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-1 py-1 rounded-sm hover:from-green-600 hover:to-green-700 focus:ring-1 focus:ring-green-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
-                        <i class="fas fa-plus text-xs mb-0"></i>
-                        <span class="hidden sm:inline text-xs">Tambah</span>
-                        <span class="sm:hidden text-xs">Tambah</span>
-                    </button>
+                    <a href="{{ route('admin.produk.create') }}" 
+                        class="bg-gradient-to-r from-green-500 to-green-600 text-white px-1 py-1 rounded-sm 
+                                hover:from-green-600 hover:to-green-700 focus:ring-1 focus:ring-green-500/30 
+                                focus:ring-offset-2 transition-all duration-300 text-xs font-medium 
+                                min-h-[28px] flex flex-col items-center justify-center shadow-sm 
+                                hover:shadow-md transform hover:-translate-y-0.5">
+                            +Tambah Produk
+                        </a>
                     <a href="{{ route('admin.produk.export') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-1 py-1 rounded-sm hover:from-blue-600 hover:to-blue-700 focus:ring-1 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 text-xs font-medium min-h-[28px] flex flex-col items-center justify-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
                         <i class="fas fa-download text-xs mb-0"></i>
                         <span class="hidden sm:inline text-xs">Download</span>
@@ -323,13 +321,13 @@
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-center">
                                     <div class="flex justify-center items-center space-x-2">
-                                        <button
-                                            onclick='openModal("edit", {!! $produkJson !!})'
-                                            class="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
-                                            title="Edit Produk"
-                                        >
-                                            <i class="fas fa-edit text-xs"></i>
-                                        </button>
+                                            <a
+                                                href="{{ route('admin.produk.edit', $item->id) }}"
+                                                class="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                title="Edit Produk"
+                                            >
+                                                <i class="fas fa-edit text-xs"></i>
+                                            </a>
                                         <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
@@ -451,13 +449,13 @@
                                     </td>
                                     <td class="px-3 py-2 whitespace-nowrap text-center">
                                         <div class="flex justify-center items-center space-x-2">
-                                            <button
-                                                onclick='openModal("edit", {!! $produkJson !!})'
-                                                class="flex items-center justify-center w-7 h-7 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
-                                                title="Edit Produk"
-                                            >
-                                                <i class="fas fa-edit text-xs"></i>
-                                            </button>
+                                                <a
+                                                    href="{{ route('admin.produk.edit', $item->id) }}"
+                                                    class="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                    title="Edit Produk"
+                                                >
+                                                    <i class="fas fa-edit text-xs"></i>
+                                                </a>
                                             <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST" class="inline">
                                                 @csrf
                                                 @method('DELETE')
@@ -551,13 +549,13 @@
 
                         {{-- Actions --}}
                         <div class="flex items-center justify-center pt-1 border-t border-gray-200" style="gap: 6px;">
-                            <button
-                                onclick='openModal("edit", {!! $produkJson !!})'
-                                class="bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-1 transition-all duration-300 font-medium flex items-center justify-center shadow-sm text-xs"
-                                style="width: 55px; height: 24px;"
-                            >
-                                <i class="fas fa-edit mr-1 text-xs"></i>Edit
-                            </button>
+                                <a
+                                    href="{{ route('admin.produk.edit', $item->id) }}"
+                                    class="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white rounded-md hover:from-yellow-500 hover:to-yellow-600 focus:ring-1 focus:ring-yellow-500/30 focus:ring-offset-2 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                    title="Edit Produk"
+                                >
+                                    <i class="fas fa-edit text-xs"></i>
+                                </a>
                             <form action="{{ route('admin.produk.destroy', $item->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
@@ -603,111 +601,6 @@
             </div>
         </div>
     </div>
-
-    {{-- Modal Form Produk --}}
-<div id="modalProduk" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-1 sm:p-2 lg:p-3">
-    <div class="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl shadow-2xl w-full mx-1 sm:mx-2 lg:mx-3 max-w-3xl sm:max-w-2xl lg:max-w-xl xl:max-w-2xl max-h-[90vh] sm:max-h-[85vh] lg:max-h-[80vh] transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
-        {{-- Modal Header --}}
-        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-2 sm:p-3 lg:p-4 rounded-t-lg sm:rounded-t-xl lg:rounded-t-2xl">
-            <div class="flex items-center justify-between gap-1 sm:gap-2 lg:gap-3">
-                <div class="flex items-center space-x-1 sm:space-x-2 lg:space-x-3 min-w-0 flex-1">
-                    <div class="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white/20 backdrop-blur-sm rounded-md sm:rounded-lg lg:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
-                        <i class="fas fa-box text-white text-sm sm:text-base lg:text-lg"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <h2 id="modalTitle" class="text-base sm:text-lg lg:text-xl font-bold truncate leading-tight">Tambah Produk</h2>
-                        <p class="text-blue-100 text-xs sm:text-sm lg:text-base mt-0.5 hidden sm:block">Kelola data produk dengan mudah</p>
-                    </div>
-                </div>
-                <button type="button" onclick="hideModal()" class="text-white hover:text-gray-200 hover:bg-white/20 transition-all duration-200 p-1 sm:p-2 lg:p-3 rounded-md sm:rounded-lg lg:rounded-xl flex-shrink-0 touch-target min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center">
-                    <i class="fas fa-times text-base sm:text-lg lg:text-xl"></i>
-                </button>
-            </div>
-        </div>
-
-        {{-- Modal Body --}}
-        <div class="p-2 sm:p-3 lg:p-4">
-            <form id="formProduk" method="POST" action="{{ route('admin.produk.store') }}">
-                @csrf
-                <input type="hidden" name="_method" id="methodField">
-                <input type="hidden" name="id" id="produkId">
-
-                <div class="space-y-3 sm:space-y-4 lg:space-y-5">
-                    {{-- Nama Produk --}}
-                    <div class="form-group">
-                        <label for="nama" class="block text-sm sm:text-base lg:text-lg font-bold text-gray-800 mb-1 sm:mb-2">
-                            <i class="fas fa-tag mr-1 sm:mr-2 text-blue-500 text-sm sm:text-base"></i>Nama Produk
-                        </label>
-                        <div class="relative">
-                            <input
-                                type="text"
-                                name="nama"
-                                id="nama"
-                                class="w-full pl-8 sm:pl-10 pr-3 py-2 sm:py-3 border-2 border-gray-200 rounded-md sm:rounded-lg focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm text-sm sm:text-base mobile-input touch-target min-h-[44px] sm:min-h-[48px]"
-                                placeholder="Masukkan nama produk..."
-                                required
-                                oninput="capitalizeFirstLetter(this)"
-                            >
-                            <i class="fas fa-tag absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm sm:text-base"></i>
-                        </div>
-                    </div>
-
-                    {{-- Harga Kategori Container --}}
-                    <div class="form-group">
-                        <label class="block text-xs sm:text-sm lg:text-base font-semibold text-gray-700 mb-1 sm:mb-2">
-                            <i class="fas fa-tags mr-1 sm:mr-2 text-green-500 text-xs sm:text-sm"></i>Daftar Harga & Satuan
-                        </label>
-                        <div id="hargaKategoriContainer" class="space-y-2 sm:space-y-3 max-h-48 sm:max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-50 border-2 border-blue-100 rounded-md sm:rounded-lg p-2 sm:p-3 bg-gradient-to-br from-blue-50 to-indigo-50"></div>
-
-                        <button
-                            type="button"
-                            onclick="tambahHargaKategoriRow()"
-                            class="w-full mt-2 sm:mt-3 bg-green-50 border-2 border-dashed border-green-300 text-green-700 px-2 sm:px-3 py-1 sm:py-2 rounded-md sm:rounded-lg hover:bg-green-100 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center touch-target min-h-[40px] sm:min-h-[44px]"
-                        >
-                            <i class="fas fa-plus mr-1 sm:mr-2 text-xs sm:text-sm"></i>
-                            <span class="text-xs sm:text-sm font-medium">Tambah Harga & Satuan</span>
-                        </button>
-                    </div>
-
-                    {{-- Status Produk --}}
-                    <div class="form-group">
-                        <label for="status" class="block text-xs sm:text-sm lg:text-base font-semibold text-gray-700 mb-1">
-                            <i class="fas fa-info-circle mr-1 sm:mr-2 text-purple-500 text-xs sm:text-sm"></i>Status Produk
-                        </label>
-                        <select
-                            name="status"
-                            id="status"
-                            class="w-full px-2 sm:px-3 py-1 sm:py-2 border-2 border-gray-300 rounded-md sm:rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white transition-all duration-200 touch-target min-h-[40px] sm:min-h-[44px] text-sm sm:text-base"
-                            required
-                        >
-                            <option value="tersedia">✅ Tersedia</option>
-                            <option value="tidak tersedia">❌ Tidak Tersedia</option>
-                        </select>
-                    </div>
-                </div>
-
-                {{-- Modal Footer --}}
-                <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-5 pt-3 sm:pt-4 border-t-2 border-gray-100">
-                    <button
-                        type="button"
-                        onclick="hideModal()"
-                        class="flex-1 sm:flex-none bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-3 sm:px-4 py-2 sm:py-3 rounded-md sm:rounded-lg hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target min-h-[44px] sm:min-h-[48px] flex items-center justify-center"
-                    >
-                        <i class="fas fa-times mr-1 sm:mr-2 text-sm"></i>Batal
-                    </button>
-                    <button
-                        type="submit"
-                        class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 sm:px-4 py-2 sm:py-3 rounded-md sm:rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-500/30 focus:ring-offset-2 transition-all duration-300 font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 touch-target min-h-[44px] sm:min-h-[48px] flex items-center justify-center"
-                    >
-                        <i class="fas fa-save mr-1 sm:mr-2 text-sm"></i>Simpan Produk
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-
 
 <!-- Modal Import Excel -->
 <div id="modalImport" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -937,5 +830,12 @@
     </div>
 </div>
 @endsection
+@push('scripts')
+{{-- Add CSS and JS links --}}
+<link rel="stylesheet" href="{{ asset('css/admin-produk-index.css') }}">
+<script src="{{ asset('js/admin-produk-form.js') }}"></script>
+<script src="{{ asset('js/admin-produk-index.js') }}"></script>
+@endpush
+
 
 
