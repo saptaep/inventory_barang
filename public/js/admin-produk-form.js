@@ -62,7 +62,9 @@ function tambahHargaKategoriRow(harga = "", kategori = "") {
             </button>
         </div>
 
-        <button type="button" onclick="hapusRow(this)" class="text-red-500">×</button>
+        <button type="button" onclick="hapusRow(this)" class="bg-red-50 text-red-600 px-3 py-2 rounded-lg hover:bg-red-100">
+            <i class="fas fa-trash"></i>
+        </button>
     `;
     container.appendChild(row);
 }

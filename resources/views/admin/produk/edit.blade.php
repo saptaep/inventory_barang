@@ -28,7 +28,7 @@
             {{-- Harga & Kategori --}}
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Daftar Harga & Satuan</label>
-                <div id="hargaKategoriContainer" class="space-y-2 border rounded-lg p-3 bg-gray-50 overflow-x-auto">
+                <div id="hargaKategoriContainer" class="space-y-2 border rounded-lg p-3 bg-gray-50 overflow-y-auto max-h-80">
                     @foreach($produk->hargaKategori as $harga)
                         <div class="harga-row grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-center bg-white p-3 rounded-lg shadow-sm border border-gray-200">
                             {{-- Input Harga --}}
@@ -61,18 +61,24 @@
                                         onclick="toggleEditKategori(this)">
                                     <i class="fas fa-edit text-blue-600"></i>
                                 </button>
-                            </div>
+                            
 
                             {{-- Tombol Hapus --}}
-                            <button type="button" onclick="hapusRow(this)" class="text-red-500">×</button>
+                            <button type="button" onclick="hapusRow(this)" class="bg-red-50 text-red-600 px-3 py-2 rounded-lg hover:bg-red-100">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
+                    </div>
                     @endforeach
                 </div>
 
                 {{-- Tambah baris harga baru --}}
-                <button type="button" onclick="tambahHargaKategoriRow()" 
-                        class="w-full mt-3 border-dashed border px-3 py-2 rounded-lg text-green-600">
-                    + Tambah Harga
+                <button type="button" onclick="tambahHargaKategoriRow()"
+                    class="w-full mt-3 bg-green-50 border-2 border-dashed border-green-300 
+                        text-green-700 px-3 py-2 rounded-lg flex items-center justify-center
+                        transition-colors duration-200 hover:bg-green-100 hover:border-green-400 
+                        hover:text-green-800 focus:ring-2 focus:ring-green-500">
+                    <i class="fas fa-plus mr-2"></i> Tambah Harga & Satuan
                 </button>
             </div>
 

@@ -54,14 +54,13 @@
                     {{-- baris harga kategori akan ditambahkan via JS --}}
                 </div>
 
-                <button type="button" onclick="tambahHargaKategoriRow()"
+               <button type="button" onclick="tambahHargaKategoriRow()"
                     class="w-full mt-3 bg-green-50 border-2 border-dashed border-green-300 
-                           text-green-700 px-3 py-2 rounded-lg hover:bg-green-100 
-                           focus:ring-2 focus:ring-green-500 transition-all duration-200 flex items-center justify-center">
+                        text-green-700 px-3 py-2 rounded-lg flex items-center justify-center
+                        transition-colors duration-200 hover:bg-green-100 hover:border-green-400 
+                        hover:text-green-800 focus:ring-2 focus:ring-green-500">
                     <i class="fas fa-plus mr-2"></i> Tambah Harga & Satuan
                 </button>
-            </div>
-
             {{-- Status --}}
             <div class="form-group">
                 <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">
