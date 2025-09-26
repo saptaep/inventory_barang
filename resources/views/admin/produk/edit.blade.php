@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-3xl mx-auto bg-white rounded-xl shadow-xl p-4 sm:p-6 lg:p-8">
+<div class="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl p-4 sm:p-6 lg:p-8">
     {{-- Header --}}
-    <div class="bg-gradient-to-r from-yellow-500 to-orange-500 text-white p-4 rounded-t-lg -mx-4 -mt-4 mb-6 sm:-mx-6 lg:-mx-8 sm:rounded-t-xl lg:rounded-t-2xl">
+    <div class="bg-gradient-to-r from-yellow-500 via-yellow-600 to-orange-600 text-white p-4 rounded-t-lg -mx-4 -mt-4 mb-6 sm:-mx-6 lg:-mx-8 sm:rounded-t-xl lg:rounded-t-2xl">
         <div class="flex items-center justify-between">
             <h2 class="text-xl font-bold">Edit Produk</h2>
-            <a href="{{ route('admin.produk.index') }}" class="bg-white/20 px-4 py-2 rounded-lg text-white hover:bg-white/30 transition">
+            <a href="{{ route('admin.produk.index') }}" class="bg-white/20 px-4 py-2 rounded-lg text-gray-800 hover:bg-white/30 transition ">
                 <i class="fas fa-arrow-left mr-1"></i> Kembali
             </a>
         </div>
@@ -28,9 +28,9 @@
             {{-- Harga & Kategori --}}
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Daftar Harga & Satuan</label>
-                <div id="hargaKategoriContainer" class="space-y-2 border rounded-lg p-3 bg-gray-50">
+                <div id="hargaKategoriContainer" class="space-y-2 border rounded-lg p-3 bg-gray-50 overflow-x-auto">
                     @foreach($produk->hargaKategori as $harga)
-                        <div class="flex gap-3 harga-row mb-2">
+                        <div class="harga-row grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-center bg-white p-3 rounded-lg shadow-sm border border-gray-200">
                             {{-- Input Harga --}}
                             <input type="text" name="harga_kategori[]" 
                                 class="flex-1 border rounded-md px-2 py-1"

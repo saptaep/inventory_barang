@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-3xl mx-auto bg-white rounded-xl shadow-xl p-4 sm:p-6 lg:p-8">
+<div class="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl p-4 sm:p-6 lg:p-8 ">
     {{-- Header --}}
     <div
         class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white p-4 rounded-t-lg -mx-4 -mt-4 mb-6 sm:-mx-6 lg:-mx-8 sm:rounded-t-xl lg:rounded-t-2xl">
@@ -12,12 +12,12 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold leading-tight">Tambah Produk</h2>
-                    <p class="text-blue-100 text-sm">Kelola data produk dengan mudah</p>
+                    <p class="text-blue-100 text-xs">Kelola data produk dengan mudah</p>
                 </div>
             </div>
             <a href="{{ route('admin.produk.index') }}"
                 class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition font-semibold text-sm">
-                <i class="fas fa-arrow-left mr-1"></i> Kembali
+                <i class="fas fa-arrow-left mr-1 text-xs"></i> Kembali
             </a>
         </div>
     </div>
@@ -84,7 +84,7 @@
                        px-4 py-3 rounded-lg hover:from-gray-200 hover:to-gray-300 
                        focus:ring-4 focus:ring-gray-500/30 transition font-semibold text-sm 
                        shadow-md hover:shadow-lg flex items-center justify-center">
-                <i class="fas fa-times mr-2"></i> Batal
+            Batal
             </a>
             <button type="submit"
                 class="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-purple-600 text-white 

@@ -8,7 +8,8 @@ console.log("admin-produk-form.js loaded");
 function tambahHargaKategoriRow(harga = "", kategori = "") {
     const container = document.getElementById("hargaKategoriContainer");
     const row = document.createElement("div");
-    row.className = "harga-row flex gap-3 mb-2";
+    row.className =
+        "harga-row grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-white p-3 rounded-lg shadow-sm border border-gray-200";
 
     let formattedHarga = harga
         ? new Intl.NumberFormat("id-ID", {
@@ -20,7 +21,7 @@ function tambahHargaKategoriRow(harga = "", kategori = "") {
 
     row.innerHTML = `
         <input type="text" name="harga_kategori[]" 
-               class="flex-1 border rounded-md px-2 py-1" 
+               class="w-full flex-1 border rounded-md px-2 py-1" 
                placeholder="Masukkan harga (Rp)" 
                value="${formattedHarga}" 
                oninput="formatRupiah(this)" required>
