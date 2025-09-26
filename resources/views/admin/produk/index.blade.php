@@ -151,6 +151,28 @@
             </div>
         @endif
 
+        {{-- Flash Error Message --}}
+        @if(session('error'))
+            <div x-data="{ show: true }" x-show="show" x-transition
+                 x-init="setTimeout(() => show = false, 5000)"
+                 class="mb-6 bg-gradient-to-r from-red-50 to-red-100 border border-red-200 rounded-xl p-4 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-circle text-white"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-red-800">Error!</h4>
+                            <p class="text-red-700 text-sm">{{ session('error') }}</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-red-500 hover:text-red-700 p-2 rounded-full transition-all duration-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        @endif
+
         {{-- Data Table/Cards --}}
         <main class="mb-6">
             {{-- Desktop Table --}}
@@ -402,7 +424,7 @@
                 <h2 class="text-xl font-bold">
                     <i class="fas fa-exclamation-triangle mr-3"></i>Konfirmasi Reset
                 </h2>
-                <button type="button" onclick="closeResetModal()" class="text-gray-400 hover:text-gray-700 p-2 rounded-full transition-colors">
+                <button type="button" onclick="closeResetModal()" class="text-white hover:text-gray-200 p-2 rounded-full transition-colors">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -466,11 +488,11 @@
             <p class="text-gray-600 text-sm mb-6">Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak dapat dibatalkan.</p>
 
             <div class="flex gap-3">
-                <button onclick="closeConfirm()"
+                <button type="button" onclick="closeConfirm()"
                         class="flex-1 bg-gray-100 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-200 transition-all">
                     <i class="fas fa-times mr-2"></i>Batal
                 </button>
-                <form id="confirmForm" method="POST" class="flex-1">
+                <form id="confirmForm" method="POST" class="flex-1" action="">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
@@ -484,11 +506,464 @@
 </div>
 
 @endsection
-@push('scripts')
-{{-- Add CSS and JS links --}}
-<link rel="stylesheet" href="{{ asset('css/admin-produk-index.css') }}">
-<script src="{{ asset('js/admin-produk-index.js') }}"></script>
+
+@push('head')
+{{-- Pastikan ada CSRF token di meta --}}
+<meta name="csrf-token" content="{{ csrf_token() }}">
 @endpush
 
+@push('scripts')
+<!-- {{-- Mobile-specific CSS fixes with sidebar exception --}}
+<style>
+/* Critical mobile fixes - excluding sidebar elements */
+button:not(.navbar-toggler):not([data-widget]):not([data-slide]), 
+[onclick]:not(.navbar-toggler):not([data-widget]):not([data-slide]), 
+.btn:not(.navbar-toggler):not([data-widget]):not([data-slide]) {
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
 
+/* Don't interfere with sidebar/navbar togglers */
+.navbar-toggler, [data-widget], [data-slide], .nav-sidebar button {
+    touch-action: auto !important;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.2) !important;
+}
 
+/* Ensure modal can't be scrolled on mobile */
+body.overflow-hidden:not(.sidebar-open) {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Don't apply fixed positioning when sidebar is open */
+body.sidebar-open {
+    position: static !important;
+    overflow: auto !important;
+}
+
+/* Modal backdrop */
+.fixed.inset-0 {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
+}
+
+/* Mobile button improvements - except sidebar */
+@media (max-width: 640px) {
+    button:not(.navbar-toggler):not([data-widget]), 
+    [onclick]:not(.navbar-toggler):not([data-widget]) {
+        min-height: 44px !important;
+        min-width: 44px !important;
+        padding: 12px 16px !important;
+    }
+    
+    .grid.grid-cols-2.sm\\:grid-cols-4 {
+        gap: 12px !important;
+    }
+    
+    .grid.grid-cols-2.sm\\:grid-cols-4 button,
+    .grid.grid-cols-2.sm\\:grid-cols-4 a {
+        font-size: 14px !important;
+        padding: 16px 12px !important;
+    }
+}
+
+/* Prevent zoom on input focus (iOS) */
+input, select, textarea {
+    font-size: 16px !important;
+}
+
+/* Better mobile modal */
+@media (max-width: 640px) {
+    .fixed.inset-0 > div {
+        margin: 16px !important;
+        max-height: calc(100vh - 32px) !important;
+        overflow-y: auto !important;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    /* Mobile-specific: remove hover effects but preserve sidebar functionality */
+    button:hover:not(.navbar-toggler):not([data-widget]), 
+    a:hover:not(.nav-link) {
+        transform: none !important;
+    }
+    
+    button:active:not(.navbar-toggler):not([data-widget]), 
+    a:active:not(.nav-link) {
+        transform: scale(0.95) !important;
+        transition: transform 0.1s ease !important;
+    }
+}
+
+/* Loading state */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Spinner animation */
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.fa-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Ensure sidebar works on mobile */
+@media (max-width: 991.98px) {
+    .main-sidebar {
+        z-index: 1000 !important;
+    }
+    
+    .navbar-toggler {
+        border: none !important;
+        padding: 0.25rem 0.5rem !important;
+        font-size: 1.25rem !important;
+        background: transparent !important;
+    }
+}
+</style> -->
+
+{{-- Enhanced JavaScript for mobile compatibility with sidebar fix --}}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded - applying mobile fixes with sidebar support');
+    
+    // Mobile detection
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+                    ('ontouchstart' in window) || 
+                    (navigator.maxTouchPoints > 0);
+    
+    console.log('Mobile detected:', isMobile);
+    
+    if (isMobile) {
+        // Fix buttons for mobile, but exclude sidebar elements
+        document.querySelectorAll('button:not(.navbar-toggler):not([data-widget]):not([data-slide]), [onclick]:not(.navbar-toggler):not([data-widget]):not([data-slide])').forEach(element => {
+            // Skip if it's part of sidebar navigation
+            if (!element.closest('.main-sidebar') && !element.closest('.navbar')) {
+                element.style.touchAction = 'manipulation';
+                element.style.webkitTapHighlightColor = 'rgba(0,0,0,0.1)';
+            }
+        });
+        
+        // Ensure sidebar toggle works
+        const sidebarTogglers = document.querySelectorAll('.navbar-toggler, [data-widget="pushmenu"], [data-slide="true"]');
+        sidebarTogglers.forEach(toggler => {
+            toggler.style.touchAction = 'auto';
+            toggler.style.webkitTapHighlightColor = 'rgba(0,0,0,0.2)';
+            
+            // Add enhanced touch support for sidebar
+            toggler.addEventListener('touchstart', function(e) {
+                // Don't prevent default for sidebar elements
+                console.log('Sidebar toggle touched');
+            }, { passive: true });
+            
+            toggler.addEventListener('touchend', function(e) {
+                // Small delay for better responsiveness
+                setTimeout(() => {
+                    if (this.click) {
+                        this.click();
+                    }
+                }, 50);
+            }, { passive: true });
+        });
+    }
+    
+    // Form submission handlers
+    setupFormHandlers();
+});
+
+function setupFormHandlers() {
+    // Fix untuk confirmDelete form
+    const confirmForm = document.getElementById('confirmForm');
+    if (confirmForm) {
+        confirmForm.addEventListener('submit', function(e) {
+            console.log('Confirm form submitting to:', this.action);
+            
+            if (!this.action || this.action === window.location.href || this.action === '') {
+                console.error('Invalid form action URL');
+                e.preventDefault();
+                alert('Error: URL tujuan tidak valid');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Menghapus...';
+                submitBtn.classList.add('loading');
+            }
+        });
+    }
+    
+    // Fix untuk import form
+    const importForm = document.querySelector('#modalImport form');
+    if (importForm) {
+        importForm.addEventListener('submit', function(e) {
+            const fileInput = this.querySelector('input[type="file"]');
+            
+            if (!fileInput || !fileInput.files.length) {
+                e.preventDefault();
+                alert('Silakan pilih file terlebih dahulu');
+                return;
+            }
+            
+            console.log('Import form submitting');
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mengimpor...';
+                submitBtn.classList.add('loading');
+            }
+        });
+    }
+    
+    // Fix untuk reset form
+    const resetForm = document.querySelector('#modalReset form');
+    if (resetForm) {
+        resetForm.addEventListener('submit', function(e) {
+            const passwordInput = this.querySelector('input[type="password"]');
+            
+            if (!passwordInput || !passwordInput.value.trim()) {
+                e.preventDefault();
+                alert('Password konfirmasi harus diisi');
+                passwordInput.focus();
+                return;
+            }
+            
+            console.log('Reset form submitting');
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mereset...';
+                submitBtn.classList.add('loading');
+            }
+        });
+    }
+}
+
+// Enhanced modal functions with sidebar awareness
+function confirmDelete(actionUrl) {
+    console.log('confirmDelete called with URL:', actionUrl);
+    
+    if (!actionUrl || actionUrl === '#' || actionUrl === '') {
+        console.error('Invalid action URL provided');
+        alert('Error: URL tidak valid');
+        return;
+    }
+    
+    const form = document.getElementById("confirmForm");
+    const modal = document.getElementById("modalConfirm");
+    
+    if (!form || !modal) {
+        console.error("Modal elements not found!");
+        alert('Error: Modal tidak ditemukan');
+        return;
+    }
+    
+    // Set form action
+    form.action = actionUrl;
+    console.log('Form action set to:', form.action);
+    
+    // Pastikan method DELETE ada
+    let methodInput = form.querySelector('input[name="_method"]');
+    if (!methodInput) {
+        methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        methodInput.value = 'DELETE';
+        form.appendChild(methodInput);
+    } else {
+        methodInput.value = 'DELETE';
+    }
+    
+    // Pastikan CSRF token ada
+    let csrfToken = form.querySelector('input[name="_token"]');
+    if (!csrfToken) {
+        const metaToken = document.querySelector('meta[name="csrf-token"]');
+        if (metaToken) {
+            csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = metaToken.getAttribute('content');
+            form.appendChild(csrfToken);
+        }
+    }
+    
+    // Reset button state
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-trash mr-2"></i>Ya, Hapus';
+        submitBtn.classList.remove('loading');
+    }
+    
+    // Show modal
+    modal.classList.remove("hidden");
+    document.body.classList.add("overflow-hidden");
+    
+    // Mobile fixes - but check if sidebar is open
+    const isSidebarOpen = document.body.classList.contains('sidebar-open') || 
+                          document.querySelector('.main-sidebar')?.classList.contains('sidebar-open');
+    
+    if (/Mobile|Android|iPhone|iPad/.test(navigator.userAgent) && !isSidebarOpen) {
+        document.body.style.position = "fixed";
+        document.body.style.width = "100%";
+        document.body.style.top = `-${window.scrollY}px`;
+    }
+}
+
+function closeConfirm() {
+    console.log('closeConfirm');
+    
+    const modal = document.getElementById("modalConfirm");
+    if (modal) {
+        modal.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+        
+        // Reset mobile position fixes
+        const scrollY = document.body.style.top;
+        document.body.style.position = "";
+        document.body.style.width = "";
+        document.body.style.top = "";
+        if (scrollY) {
+            window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        }
+    }
+}
+
+function openImportModal() {
+    console.log('openImportModal');
+    
+    const modal = document.getElementById("modalImport");
+    if (!modal) {
+        console.error("Import modal not found!");
+        return;
+    }
+    
+    // Reset form dan button state
+    const form = modal.querySelector('form');
+    if (form) {
+        form.reset();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-upload mr-2"></i>Import';
+            submitBtn.classList.remove('loading');
+        }
+    }
+    
+    modal.classList.remove("hidden");
+    document.body.classList.add("overflow-hidden");
+    
+    const isSidebarOpen = document.body.classList.contains('sidebar-open') || 
+                          document.querySelector('.main-sidebar')?.classList.contains('sidebar-open');
+    
+    if (/Mobile|Android|iPhone|iPad/.test(navigator.userAgent) && !isSidebarOpen) {
+        document.body.style.position = "fixed";
+        document.body.style.width = "100%";
+        document.body.style.top = `-${window.scrollY}px`;
+    }
+}
+
+function closeImportModal() {
+    console.log('closeImportModal');
+    
+    const modal = document.getElementById("modalImport");
+    if (modal) {
+        modal.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+        
+        const scrollY = document.body.style.top;
+        document.body.style.position = "";
+        document.body.style.width = "";
+        document.body.style.top = "";
+        if (scrollY) {
+            window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        }
+    }
+}
+
+function openResetModal() {
+    console.log('openResetModal');
+    
+    const modal = document.getElementById("modalReset");
+    if (!modal) {
+        console.error("Reset modal not found!");
+        return;
+    }
+    
+    // Reset form dan button state
+    const form = modal.querySelector('form');
+    if (form) {
+        form.reset();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-trash mr-2"></i>Reset Data';
+            submitBtn.classList.remove('loading');
+        }
+    }
+    
+    modal.classList.remove("hidden");
+    document.body.classList.add("overflow-hidden");
+    
+    const isSidebarOpen = document.body.classList.contains('sidebar-open') || 
+                          document.querySelector('.main-sidebar')?.classList.contains('sidebar-open');
+    
+    if (/Mobile|Android|iPhone|iPad/.test(navigator.userAgent) && !isSidebarOpen) {
+        document.body.style.position = "fixed";
+        document.body.style.width = "100%";
+        document.body.style.top = `-${window.scrollY}px`;
+    }
+}
+
+function closeResetModal() {
+    console.log('closeResetModal');
+    
+    const modal = document.getElementById("modalReset");
+    if (modal) {
+        modal.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+        
+        const scrollY = document.body.style.top;
+        document.body.style.position = "";
+        document.body.style.width = "";
+        document.body.style.top = "";
+        if (scrollY) {
+            window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        }
+    }
+}
+
+// Make functions globally accessible for onclick handlers
+window.confirmDelete = confirmDelete;
+window.closeConfirm = closeConfirm;
+window.openImportModal = openImportModal;
+window.closeImportModal = closeImportModal;
+window.openResetModal = openResetModal;
+window.closeResetModal = closeResetModal;
+</script>
+
+{{-- Load external files if they exist --}}
+@if(file_exists(public_path('css/admin-produk-index.css')))
+<link rel="stylesheet" href="{{ asset('css/admin-produk-index.css') }}">
+@endif
+
+<!-- @if(file_exists(public_path('js/admin-produk-index.js')))
+<script src="{{ asset('js/admin-produk-index.js') }}"></script>
+@endif -->
+@endpush
