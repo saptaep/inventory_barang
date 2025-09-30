@@ -1,248 +1,450 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-7xl mx-auto p-2 sm:p-4 lg:p-6 bg-white shadow rounded-lg">
 
-    {{-- Header --}}
-    <div class="mb-4">
-        <a href="{{ route('admin.pemesanan.index') }}">
-            <h1 class="text-lg sm:text-xl md:text-2xl font-semibold hover:text-green-600 transition truncate">
-                Tabel Penjualan
-            </h1>
-        </a>
-    </div>
-
-    {{-- Filter --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 w-full flex-wrap">
-
-        {{-- Filter kiri (input + select + button Cari) --}}
-        <form method="GET" class="flex flex-col sm:flex-row gap-2 w-full sm:flex-1">
-            <input 
-                type="text" 
-                name="search" 
-                placeholder="Cari nama produk..." 
-                value="{{ request('search') }}"
-                class="border px-3 py-2 rounded text-sm w-full sm:flex-1 min-w-0"
-            >
-            <select name="metode_pembayaran" 
-                class="border px-3 py-2 rounded text-sm w-full sm:flex-1 min-w-0">
-                <option value="">-- Semua Metode Pembayaran --</option>
-                <option value="cash" {{ request('metode_pembayaran') === 'cash' ? 'selected' : '' }}>CASH</option>
-                <option value="qris" {{ request('metode_pembayaran') === 'qris' ? 'selected' : '' }}>QRIS</option>
-                <option value="bon" {{ request('metode_pembayaran') === 'bon' ? 'selected' : '' }}>BON</option>
-            </select>
-            <button type="submit" 
-                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm w-full sm:w-auto flex-shrink-0">
-                Cari
-            </button>
-        </form>
-
-        {{-- Tombol kanan (Reset + Cetak) --}}
-        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-            <a href="javascript:void(0)" 
-                onclick="openConfirmReset()" 
-                class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold px-4 py-2 rounded text-sm w-full sm:w-auto text-center
-                    {{ session('laporan_dicetak') ? '' : 'opacity-50 cursor-not-allowed' }}"
-                @if (!session('laporan_dicetak')) disabled @endif>
-                Reset Penjualan
-            </a>
-
-            <a href="{{ route('pemesanan.cetak') }}" target="_blank"
-                class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded text-sm w-full sm:w-auto text-center">
-                Cetak PDF
-            </a>
-        </div>
-    </div>
-
-    {{-- Flash Success --}}
-    @if(session('success'))
-        <div 
-            x-data="{ show: true }" 
-            x-show="show" 
-            x-transition.opacity.duration.500ms
-            x-init="setTimeout(() => show = false, 4000)" 
-            class="mb-4 flex items-center justify-between p-3 rounded-lg bg-green-100 border border-green-300 text-green-700 text-sm shadow-sm"
-        >
-            <span class="break-words">{{ session('success') }}</span>
-            <button 
-                type="button"
-                @click="show = false" 
-                class="text-green-700 hover:text-green-900 font-bold px-2"
-            >
-                ✕
-            </button>
-        </div>
-    @endif
-
-    {{-- Mobile Card View --}}
-    <div class="flex flex-col gap-4 sm:hidden">
-        @forelse($pemesanan as $no_transaksi => $items)
-            <div class="border rounded-lg p-4 shadow-sm bg-white">
-                {{-- Header --}}
-                <div class="flex justify-between items-center mb-2">
-                    <div class="font-semibold text-sm truncate">Transaksi #{{ $loop->iteration }}</div>
-                    <div class="text-xs text-gray-500 whitespace-nowrap">{{ $items->first()->created_at->translatedFormat('d F Y | H:i') }}</div>
-                </div>
-
-                {{-- Detail transaksi --}}
-                <div class="text-sm space-y-1">
-                    {{-- Produk --}}
-                    <div class="flex justify-between">
-                        <span class="font-medium">Produk :</span>
-                        <span class="text-right">
-                            @foreach($items as $item)
-                                - {{ $item->produk->nama }} ({{ $item->jumlah }})<br>
-                            @endforeach
-                        </span>
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div class="container mx-auto p-4 max-w-7xl">
+        {{-- Header Section --}}
+        <header class="mb-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                            <i class="fas fa-shopping-cart text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <a href="{{ route('admin.pemesanan.index') }}" class="inline-block">
+                                <h1 class="text-xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent hover:from-blue-600 hover:to-purple-600 transition-all duration-300">
+                                    Tabel Penjualan
+                                </h1>
+                            </a>
+                            <p class="text-sm text-gray-500 flex items-center">
+                                <i class="fas fa-info-circle mr-1 text-blue-400"></i>
+                                Kelola data penjualan dengan mudah dan efisien
+                            </p>
+                        </div>
                     </div>
-
-                    {{-- Harga/Satuan --}}
-                    <div class="flex justify-between">
-                        <span class="font-medium">Harga Satuan :</span>
-                        <span class="text-right">
-                            @foreach($items as $item)
-                                - Rp {{ number_format($item->produkHarga->harga,0,',','.') }}/{{ $item->produkHarga->kategori }}<br>
-                            @endforeach
-                        </span>
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100 rounded-lg px-4 py-2">
+                        <div class="text-sm text-gray-600">
+                            <i class="fas fa-chart-line mr-2 text-blue-500"></i>
+                            Total: <span class="font-bold text-lg text-gray-800">{{ $noTransaksi->total() }}</span> transaksi
+                        </div>
                     </div>
-                    {{-- Metode --}}
-                    <div class="flex justify-between">
-                        <span class="font-medium">Metode :</span>
-                        <span class="text-right">
-                            {{ strtoupper($items->first()->metode_pembayaran) }}
-                            @if($items->first()->metode_pembayaran === 'bon')
-                                <br><small class="text-red-600">({{ $items->first()->keterangan_bon }})</small>
-                            @endif
-                        </span>
-                    </div>
-
-                    {{-- Total --}}
-                    <div class="flex justify-between">
-                        <span class="font-medium">Total :</span>
-                        <span class="font-medium text-right">Rp {{ number_format($items->sum('total_harga'),0,',','.') }}</span>
-                    </div>
-                </div>
-
-                {{-- Tombol Aksi --}}
-                <div class="flex gap-2 mt-3">
-                    {{-- Edit --}}
-                    <a href="{{ route('admin.pemesanan.edit', $no_transaksi) }}" 
-                        class="flex-1 p-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5h2m2 0h2m-6 0h.01M4 21h16M4 17h16M4 13h16M4 9h16M4 5h4" />
-                        </svg>
-                    </a>
-
-                    {{-- Hapus --}}
-                    <form action="{{ route('admin.pemesanan.destroy', $no_transaksi) }}" method="POST" 
-                        onsubmit="event.preventDefault(); openConfirm('{{ route('admin.pemesanan.destroy', $no_transaksi) }}');" 
-                        class="flex-1">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" 
-                            class="w-full p-2 bg-red-500 text-white rounded hover:bg-red-600 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </form>
                 </div>
             </div>
-        @empty
-            <div class="text-center text-sm py-4">Belum ada transaksi.</div>
-        @endforelse
+        </header>
 
-        {{-- Pagination Mobile --}}
-        <div class="mt-4">
-            {{ $noTransaksi->appends(request()->query())->links('pagination::tailwind')->with('perPage', 10) }}
-        </div>
-    </div>
-
-    {{-- Desktop / Tablet Table --}}
-    <div class="overflow-x-auto hidden sm:block">
-        <table class="min-w-full border border-gray-300 table-auto">
-            <thead>
-                <tr class="bg-gray-100 text-xs sm:text-sm md:text-base">
-                    <th class="border px-2 py-2">#</th>
-                    <th class="border px-2 py-2">Produk</th>
-                    <th class="border px-2 py-2 text-left">Jumlah</th>
-                    <th class="border px-2 py-2 text-left">Harga/Satuan</th>
-                    <th class="border px-2 py-2 text-left">Total</th>
-                    <th class="border px-2 py-2 text-left">Metode</th>
-                    <th class="border px-2 py-2">Tanggal</th>
-                    <th class="border px-2 py-2">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($pemesanan as $no_transaksi => $items)
-                    <tr class="text-xs sm:text-sm md:text-base hover:bg-gray-50 transition">
-                        <td class="border px-2 py-2 text-center">{{ $loop->iteration }}</td>
-                        <td class="border px-2 py-2 break-words">
-                            <ul class="list-disc ml-4">
-                                @foreach ($items as $item)
-                                    <li>{{ $item->produk->nama }}</li>
-                                @endforeach
-                            </ul>
-                        </td>
-                        <td class="border px-2 py-2 break-words">
-                            <ul>
-                                @foreach ($items as $item)
-                                    <li>{{ $item->jumlah }}</li>
-                                @endforeach
-                            </ul>
-                        </td>
-                        <td class="border px-2 py-2 break-words">
-                            <ul>
-                                @foreach ($items as $item)
-                                    <li>Rp {{ number_format($item->produkHarga->harga, 0, ',', '.') }} / {{ $item->produkHarga->kategori }}</li>
-                                @endforeach
-                            </ul>
-                        </td>
-                        <td class="border px-2 py-2 font-semibold break-words">Rp {{ number_format($items->sum('total_harga'),0,',','.') }}</td>
-                        <td class="border px-2 py-2 break-words">
-                            {{ strtoupper($items->first()->metode_pembayaran) }}
-                            @if($items->first()->metode_pembayaran === 'bon')
-                                <br><small class="text-red-600">({{ $items->first()->keterangan_bon }})</small>
-                            @endif
-                        </td>
-                        <td class="border px-2 py-2 text-center break-words">{{ $items->first()->created_at->translatedFormat('d F Y | H:i') }}</td>
-                        <td class="border px-2 py-2 text-center">
-                            <div class="flex flex-wrap justify-center gap-2">
-                                <!-- Edit -->
-                                <a href="{{ route('admin.pemesanan.edit', $no_transaksi) }}" class="p-2 bg-yellow-400 text-white rounded hover:bg-yellow-500 transition flex items-center justify-center" title="Edit">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5h2m2 0h2m-6 0h.01M4 21h16M4 17h16M4 13h16M4 9h16M4 5h4" />
-                                    </svg>
-                                </a>
-                                <!-- Hapus -->
-                                <form action="{{ route('admin.pemesanan.destroy', $no_transaksi) }}" method="POST" 
-                                    onsubmit="event.preventDefault(); openConfirm('{{ route('admin.pemesanan.destroy', $no_transaksi) }}');" 
-                                    class="flex">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" 
-                                        class="p-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex items-center justify-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
-                                </form>
+        {{-- Search and Filter Section --}}
+        <section class="mb-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <form method="GET" class="space-y-4">
+                    {{-- Search Input --}}
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="lg:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-search mr-2 text-blue-500"></i>Pencarian Produk
+                            </label>
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    name="search"
+                                    placeholder="Ketik nama produk..."
+                                    value="{{ request('search') }}"
+                                    class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all duration-300 bg-gray-50 focus:bg-white"
+                                >
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                             </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="text-center py-4 text-sm">Belum ada transaksi.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                        </div>
 
-        {{-- Pagination Desktop --}}
-        <div class="mt-4">
-            {{ $noTransaksi->appends(request()->query())->links('pagination::tailwind')->with('perPage', 10) }}
-        </div>
-    </div>
+                        <div class="flex flex-col justify-end gap-2">
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-filter mr-2 text-green-500"></i>Metode Pembayaran
+                            </label>
+                            <div class="flex gap-2">
+                                <select name="metode_pembayaran" class="flex-1 px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500/20 focus:border-green-500 text-sm bg-gray-50 focus:bg-white">
+                                    <option value="">Semua Metode</option>
+                                    <option value="cash" {{ request('metode_pembayaran') == 'cash' ? 'selected' : '' }}>CASH</option>
+                                    <option value="qris" {{ request('metode_pembayaran') == 'qris' ? 'selected' : '' }}>QRIS</option>
+                                    <option value="bon" {{ request('metode_pembayaran') == 'bon' ? 'selected' : '' }}>BON</option>
+                                </select>
+                                <button type="submit" class="px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-300 text-sm font-medium">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                                <a href="{{ route('admin.pemesanan.index') }}" class="px-4 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-all duration-300">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Statistics --}}
+                    @php
+                        $cashCount = 0;
+                        $qrisCount = 0;
+                        $bonCount = 0;
+                        foreach($pemesanan as $items) {
+                            $metode = strtolower($items->first()->metode_pembayaran);
+                            if ($metode === 'cash') $cashCount++;
+                            elseif ($metode === 'qris') $qrisCount++;
+                            elseif ($metode === 'bon') $bonCount++;
+                        }
+                    @endphp
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-gray-200">
+                        <div class="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-money-bill-wave text-green-500"></i>
+                                <div>
+                                    <div class="text-xs font-medium text-green-700">CASH</div>
+                                    <div class="text-lg font-bold text-green-800">{{ $cashCount }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-qrcode text-blue-500"></i>
+                                <div>
+                                    <div class="text-xs font-medium text-blue-700">QRIS</div>
+                                    <div class="text-lg font-bold text-blue-800">{{ $qrisCount }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-receipt text-red-500"></i>
+                                <div>
+                                    <div class="text-xs font-medium text-red-700">BON</div>
+                                    <div class="text-lg font-bold text-red-800">{{ $bonCount }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-calculator text-purple-500"></i>
+                                <div>
+                                    <div class="text-xs font-medium text-purple-700">Total</div>
+                                    <div class="text-lg font-bold text-purple-800">Rp {{ number_format($totalPenjualan, 0, ',', '.') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        {{-- Action Buttons Section --}}
+        <section class="mb-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <h3 class="text-sm font-medium text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-cogs mr-2 text-purple-500"></i>
+                    Aksi Cepat
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <a href="{{ route('pemesanan.cetak') }}" target="_blank"
+                        class="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-3 rounded-lg hover:from-green-600 hover:to-green-700 transition-all duration-300 text-sm font-medium text-center shadow-sm hover:shadow-md transform hover:-translate-y-0.5">
+                        <i class="fas fa-download mr-2"></i>Cetak PDF
+                    </a>
+                    <button onclick="openConfirmReset()"
+                        class="bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-3 rounded-lg hover:from-red-600 hover:to-red-700 transition-all duration-300 text-sm font-medium shadow-sm hover:shadow-md transform hover:-translate-y-0.5 {{ session('laporan_dicetak') ? '' : 'opacity-50 cursor-not-allowed' }}"
+                        {{ session('laporan_dicetak') ? '' : 'disabled' }}>
+                        <i class="fas fa-trash mr-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        {{-- Flash Success Message --}}
+        @if(session('success'))
+            <div x-data="{ show: true }" x-show="show" x-transition
+                 x-init="setTimeout(() => show = false, 5000)"
+                 class="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-green-800">Berhasil!</h4>
+                            <p class="text-green-700 text-sm">{{ session('success') }}</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-green-500 hover:text-green-700 p-2 rounded-full transition-all duration-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        {{-- Flash Error Message --}}
+        @if(session('error'))
+            <div x-data="{ show: true }" x-show="show" x-transition
+                 x-init="setTimeout(() => show = false, 5000)"
+                 class="mb-6 bg-gradient-to-r from-red-50 to-red-100 border border-red-200 rounded-xl p-4 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-circle text-white"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-red-800">Error!</h4>
+                            <p class="text-red-700 text-sm">{{ session('error') }}</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-red-500 hover:text-red-700 p-2 rounded-full transition-all duration-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        @endif
+
+
+
+        {{-- Data Table Section --}}
+        <section class="mb-6">
+            <div class="hidden lg:block bg-white rounded-xl shadow-sm border border-gray-300 overflow-hidden">
+                {{-- Desktop / Tablet Table --}}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gradient-to-r from-gray-50 to-blue-50">
+                            <tr>
+                                <th class="px-2 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-hashtag text-blue-500"></i>No
+                                </th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-box text-green-500 mr-2"></i>Produk
+                                </th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-calculator text-blue-600 mr-2"></i>Jumlah
+                                </th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-tags text-purple-500 mr-2"></i>Harga/Satuan
+                                </th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-money-bill-wave text-green-600 mr-2"></i>Total
+                                </th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-credit-card text-yellow-600 mr-2"></i>Metode
+                                </th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-calendar text-blue-400 mr-2"></i>Tanggal
+                                </th>
+                                <th class="px-6 py-4 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                    <i class="fas fa-cogs text-red-500 mr-2"></i>Aksi
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse ($pemesanan as $no_transaksi => $items)
+                                <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300">
+                                    <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        <div class="w-4 h-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                        {{ $loop->iteration }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">
+                                        <div class="space-y-1">
+                                            @foreach ($items as $item)
+                                                <div class="flex items-center">
+                                                    <span class="text-sm font-medium text-gray-900">{{ $item->produk->nama }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">
+                                        <div class="space-y-1">
+                                            @foreach ($items as $item)
+                                                <span class="flex items-center bg-gray-100 px-2 py-1 rounded text-xs font-medium">{{ $item->jumlah }}</span>
+                                            @endforeach
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">
+                                        <div class="space-y-1">
+                                            @foreach ($items as $item)
+                                                <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 border">
+                                                    <span class="text-sm font-medium">Rp {{ number_format($item->produkHarga->harga, 0, ',', '.') }}</span>
+                                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">/ {{ $item->produkHarga->kategori }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
+                                        Rp {{ number_format($items->sum('total_harga'),0,',','.') }}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">
+                                        @php
+                                            $metode = strtolower($items->first()->metode_pembayaran);
+                                        @endphp
+                                        @if($metode === 'cash')
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                <i class="fas fa-money-bill-wave mr-1"></i>CASH
+                                            </span>
+                                        @elseif($metode === 'qris')
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                <i class="fas fa-qrcode mr-1"></i>QRIS
+                                            </span>
+                                        @elseif($metode === 'bon')
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-red-800">
+                                                <i class="fas fa-receipt text-red-500 mr-1"></i>BON
+                                            </span>
+                                            @if($items->first()->keterangan_bon)
+                                                <div class="text-xs px-2.5 py-0.5 rounded-full text-gray-600 mt-1">{{ $items->first()->keterangan_bon }}</div>
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 border">
+                                            <i class="fas fa-calendar text-gray-400 mr-2"></i>
+                                            {{ $items->first()->created_at->translatedFormat('d F Y') }}
+                                            <br>
+                                            <span class="ml-2 text-xs text-gray-500">{{ $items->first()->created_at->format('H:i') }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="flex justify-center space-x-2">
+                                            <a href="{{ route('admin.pemesanan.edit', $no_transaksi) }}"
+                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-lg text-white bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                title="Edit Produk">
+                                                <i class="fas fa-edit mr-1"></i>
+                                            </a>
+                                            <button onclick="openConfirm('{{ route('admin.pemesanan.destroy', $no_transaksi) }}')"
+                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-lg text-white bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 transition-all duration-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
+                                                title="Hapus Produk">
+                                                <i class="fas fa-trash mr-1"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="px-6 py-12 text-center">
+                                        <div class="flex flex-col items-center">
+                                            <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                                            <h3 class="text-lg font-medium text-gray-900 mb-2">Belum ada transaksi</h3>
+                                            <p class="text-gray-500">Transaksi penjualan akan muncul di sini setelah ada data.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="sm:hidden">
+                    @forelse($pemesanan as $no_transaksi => $items)
+                        <div class="border-b border-gray-200 p-4 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white text-xs font-bold">{{ $loop->iteration }}</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-semibold text-gray-900">Transaksi #{{ $loop->iteration }}</h4>
+                                        <div class="flex items-center text-xs text-gray-500">
+                                            <i class="fas fa-calendar mr-1"></i>
+                                            {{ $items->first()->created_at->translatedFormat('d F Y | H:i') }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-green-600">Rp {{ number_format($items->sum('total_harga'),0,',','.') }}</div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                {{-- Produk --}}
+                                <div>
+                                    <div class="flex items-center text-xs font-medium text-gray-700 mb-1">
+                                        <i class="fas fa-box mr-2 text-blue-500"></i>Produk
+                                    </div>
+                                    <div class="ml-4 space-y-1">
+                                        @foreach($items as $item)
+                                            <div class="flex justify-between items-center text-sm">
+                                                <span>{{ $item->produk->nama }}</span>
+                                                <span class="bg-gray-100 px-2 py-1 rounded text-xs">{{ $item->jumlah }} pcs</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                {{-- Harga --}}
+                                <div>
+                                    <div class="flex items-center text-xs font-medium text-gray-700 mb-1">
+                                        <i class="fas fa-tag mr-2 text-green-500"></i>Harga Satuan
+                                    </div>
+                                    <div class="ml-4 space-y-1">
+                                        @foreach($items as $item)
+                                            <div class="text-sm text-green-600">
+                                                Rp {{ number_format($item->produkHarga->harga,0,',','.') }} / {{ $item->produkHarga->kategori }}
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                {{-- Metode --}}
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center text-xs font-medium text-gray-700">
+                                        <i class="fas fa-credit-card mr-2 text-purple-500"></i>Metode Pembayaran
+                                    </div>
+                                    @php $metode = strtolower($items->first()->metode_pembayaran); @endphp
+                                    @if($metode === 'cash')
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            <i class="fas fa-money-bill-wave mr-1"></i>CASH
+                                        </span>
+                                    @elseif($metode === 'qris')
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            <i class="fas fa-qrcode mr-1"></i>QRIS
+                                        </span>
+                                    @elseif($metode === 'bon')
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                            <i class="fas fa-receipt mr-1"></i>BON
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if(strtolower($items->first()->metode_pembayaran) === 'bon' && $items->first()->keterangan_bon)
+                                    <div class="text-xs text-red-600 bg-red-50 p-2 rounded">
+                                        <i class="fas fa-info-circle mr-1"></i>{{ $items->first()->keterangan_bon }}
+                                    </div>
+                                @endif
+                            </div>
+
+                            {{-- Action Buttons --}}
+                            <div class="flex gap-2 mt-4 pt-3 border-t border-gray-200">
+                                <a href="{{ route('admin.pemesanan.edit', $no_transaksi) }}"
+                                    class="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-500 text-white py-2 px-4 rounded-lg text-sm font-medium text-center hover:from-yellow-500 hover:to-yellow-600 transition-all duration-300">
+                                    <i class="fas fa-edit mr-1"></i>Edit
+                                </a>
+                                <button onclick="openConfirm('{{ route('admin.pemesanan.destroy', $no_transaksi) }}')"
+                                    class="flex-1 bg-gradient-to-r from-red-500 to-red-600 text-white py-2 px-4 rounded-lg text-sm font-medium text-center hover:from-red-600 hover:to-red-700 transition-all duration-300">
+                                    <i class="fas fa-trash mr-1"></i>Hapus
+                                </button>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-8 text-center">
+                            <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Belum ada transaksi</h3>
+                            <p class="text-gray-500">Transaksi penjualan akan muncul di sini setelah ada data.</p>
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Pagination Section --}}
+            @if($noTransaksi->hasPages())
+                <div class="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="text-sm text-gray-700">
+                            <i class="fas fa-info-circle mr-2 text-blue-500"></i>
+                            Menampilkan <span class="font-semibold">{{ $noTransaksi->firstItem() ?? 0 }}</span> sampai <span class="font-semibold">{{ $noTransaksi->lastItem() ?? 0 }}</span> dari total <span class="font-semibold">{{ $noTransaksi->total() }}</span> transaksi
+                        </div>
+                        <div class="flex justify-center">
+                            {{ $noTransaksi->appends(request()->query())->links('pagination::tailwind') }}
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </section>
 
 </div>
 
