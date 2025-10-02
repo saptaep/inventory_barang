@@ -296,7 +296,7 @@
                                             <i class="fas fa-calendar text-gray-400 mr-2"></i>
                                             {{ $items->first()->created_at->translatedFormat('d F Y') }}
                                             <br>
-                                            <span class="ml-2 text-xs text-gray-500">{{ $items->first()->created_at->format('H:i') }}</span>
+                                            <span class="ml-2 text- text-xs text-gray-500">{{ $items->first()->created_at->format('H:i') }}</span>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
@@ -345,7 +345,7 @@
                                         <p class="flex items-center text-xs text-gray-600 mt-0.5">
                                             <i class="fas fa-calendar text-gray-400 mr-1"></i>
                                             {{ $items->first()->created_at->translatedFormat('d F Y') }}
-                                            <span class="ml-8 text-xs text-gray-500">
+                                            <span class="ml-24 text-xs text-gray-500">
                                                 <i class="fas fa-clock mr-1"></i>{{ $items->first()->created_at->format('H:i') }}
                                             </span>
                                         </p>
