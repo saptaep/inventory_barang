@@ -22,17 +22,17 @@
 
                     <div class="produk-content p-4 space-y-4">
                         {{-- Pilih Produk --}}
-                        <div>
-                            <label class="block font-semibold mb-1">Pilih Produk:</label>
-                            <select name="produk[{{ $index }}][id_produk]" class="id_produk border rounded w-full p-2" required>
+                        <div class="md:flex md:items-center md:gap-4">
+                            <label class="block md:w-1/3 font-semibold mb-1 md:mb-0">Pilih Produk:</label>
+                            <select name="produk[{{ $index }}][id_produk]" class="id_produk border rounded w-full md:w-2/3 p-2" required>
                                 <option value="">-- Pilih Produk --</option>
                                 @foreach ($produk as $item)
-                                    <option 
-                                        value="{{ $item->id }}" 
+                                    <option
+                                        value="{{ $item->id }}"
                                         {{ $item->id == $pesan->id_produk ? 'selected' : '' }}
                                         {{ $item->status === 'tidak tersedia' ? 'disabled' : '' }}
                                     >
-                                        {{ $item->nama }} 
+                                        {{ $item->nama }}
                                         @if ($item->status === 'tidak tersedia')
                                             - Barang Tidak Tersedia
                                         @endif
@@ -42,15 +42,15 @@
                         </div>
 
                         {{-- Pilih Harga/Satuan --}}
-                        <div>
-                            <label class="block font-semibold mb-1">Pilih Harga/Satuan:</label>
-                            <select name="produk[{{ $index }}][id_produk_harga]" class="id_produk_harga border rounded w-full p-2" required>
+                        <div class="md:flex md:items-center md:gap-4">
+                            <label class="block md:w-1/3 font-semibold mb-1 md:mb-0">Pilih Harga/Satuan:</label>
+                            <select name="produk[{{ $index }}][id_produk_harga]" class="id_produk_harga border rounded w-full md:w-2/3 p-2" required>
                                 <option value="">-- Pilih Harga/Satuan --</option>
                                 @foreach ($produk as $item)
                                     @foreach ($item->hargaKategori as $harga)
-                                        <option 
-                                            value="{{ $harga->id }}" 
-                                            data-produk="{{ $item->id }}" 
+                                        <option
+                                            value="{{ $harga->id }}"
+                                            data-produk="{{ $item->id }}"
                                             data-harga="{{ $harga->harga }}"
                                             {{ $harga->id == $pesan->id_produk_harga ? 'selected' : '' }}
                                             style="{{ $item->id == $pesan->id_produk ? '' : 'display:none;' }}"
@@ -63,15 +63,15 @@
                         </div>
 
                         {{-- Jumlah --}}
-                        <div>
-                            <label class="block font-semibold mb-1">Jumlah:</label>
-                            <input type="number" name="produk[{{ $index }}][jumlah]" class="jumlah border rounded w-full p-2" min="1" value="{{ $pesan->jumlah }}" required>
+                        <div class="md:flex md:items-center md:gap-4">
+                            <label class="block md:w-1/3 font-semibold mb-1 md:mb-0">Jumlah:</label>
+                            <input type="number" name="produk[{{ $index }}][jumlah]" class="jumlah border rounded w-full md:w-2/3 p-2" min="1" value="{{ $pesan->jumlah }}" required>
                         </div>
 
                         {{-- Total Harga --}}
-                        <div>
-                            <label class="block font-semibold mb-1">Total Harga:</label>
-                            <input type="text" class="total_harga_display border rounded w-full p-2 bg-gray-100" value="Rp {{ number_format($pesan->total_harga) }}" readonly>
+                        <div class="md:flex md:items-center md:gap-4">
+                            <label class="block md:w-1/3 font-semibold mb-1 md:mb-0">Total Harga:</label>
+                            <input type="text" class="total_harga_display border rounded w-full md:w-2/3 p-2 bg-gray-100" value="Rp {{ number_format($pesan->total_harga) }}" readonly>
                         </div>
                     </div>
                 </div>
@@ -107,9 +107,9 @@
 
         {{-- Tombol --}}
         <div class="flex flex-col sm:flex-row sm:justify-end sm:items-center gap-3 mt-4">
-            <button type="button" id="addRow" class="px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition w-full sm:w-auto">+ Tambah Produk</button>
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition w-full sm:w-auto">Update</button>
-            <a href="{{ route('admin.pemesanan.index') }}" class="px-4 py-2 bg-gray-300 rounded-lg shadow hover:bg-gray-400 text-center w-full sm:w-auto">Batal</a>
+            <button type="button" id="addRow" class="px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition w-full sm:w-auto min-h-11">+ Tambah Produk</button>
+            <button type="submit" id="submitBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition w-full sm:w-auto min-h-11">Update</button>
+            <a href="{{ route('admin.pemesanan.index') }}" class="px-4 py-2 bg-gray-300 rounded-lg shadow hover:bg-gray-400 text-center w-full sm:w-auto min-h-11 flex items-center justify-center">Batal</a>
         </div>
     </form>
 </div>
@@ -182,15 +182,18 @@ $(function () {
         newRow.find('.id_produk_harga').prop('disabled', true);
         newRow.find('.accordion-toggle span:first').text(`Produk #${rowIndex + 1}`);
         newRow.find('.remove-produk').removeClass('hidden').show();
-        $('#produk-wrapper').append(newRow);
+        newRow.hide().appendTo('#produk-wrapper').fadeIn(300);
         initSelect2(newRow);
     });
 
     $(document).on('click', '.remove-produk', function () {
-        $(this).closest('.produk-item').remove();
-        updateGrandTotal();
-        $('.produk-item').each(function (i) {
-            $(this).find('.accordion-toggle span:first').text(`Produk #${i + 1}`);
+        if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) return;
+        $(this).closest('.produk-item').fadeOut(300, function(){
+            $(this).remove();
+            updateGrandTotal();
+            $('.produk-item').each(function (i) {
+                $(this).find('.accordion-toggle span:first').text(`Produk #${i + 1}`);
+            });
         });
     });
 
@@ -225,6 +228,10 @@ $(function () {
     // hitung total awal saat load
     $('.produk-item').each(function () {
         updateTotal($(this));
+    });
+
+    $('form').on('submit', function(){
+        $('#submitBtn').prop('disabled', true).text('Updating...');
     });
 });
 </script>

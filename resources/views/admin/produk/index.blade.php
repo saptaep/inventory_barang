@@ -3,9 +3,9 @@
 @section('content')
 
 <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-    <div class="container mx-auto p-4 max-w-7xl">
+    <div class="container mx-auto max-w-7xl">
         {{-- Header Section --}}
-        <header class="mb-6">
+        <header class="mb-4">
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex items-center space-x-3">
@@ -77,9 +77,9 @@
                     </div>
 
                     {{-- Statistics --}}
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-gray-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4 border-t border-gray-200">
                         <div class="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1">
                                 <i class="fas fa-check-circle text-green-500"></i>
                                 <div>
                                     <div class="text-xs font-medium text-green-700">Tersedia</div>
@@ -88,7 +88,7 @@
                             </div>
                         </div>
                         <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1">
                                 <i class="fas fa-times-circle text-red-500"></i>
                                 <div>
                                     <div class="text-xs font-medium text-red-700">Tidak Tersedia</div>
