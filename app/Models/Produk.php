@@ -15,6 +15,7 @@ class Produk extends Model
     // Tentukan kolom yang dapat diisi
     protected $fillable = [
         'nama',
+        'barcode',
         'harga',
         'status',
         // 'deskripsi',

@@ -161,6 +161,7 @@ class ProdukController extends Controller
     {
         $validatedData = $request->validate([
             'nama' => 'required|string|max:255',
+            'barcode' => 'nullable|string|unique:produk,barcode',
             'kategori_harga.*' => 'required|string',
             'harga_kategori.*' => 'required|string',
         ]);
@@ -169,6 +170,7 @@ class ProdukController extends Controller
 
         $produk = Produk::create([
             'nama' => $validatedData['nama'],
+            'barcode' => $request->barcode,
             'status' => 'tersedia',
         ]);
 

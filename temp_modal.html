@@ -1,0 +1,154 @@
+{{-- Modal Scan Barcode --}}
+<div id="scan-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Scan Barcode</h3>
+            <button id="close-scan-modal" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="scanner-container" class="relative">
+            <div id="interactive" class="viewport" style="width: 100%; height: 300px; border: 1px solid #ccc; background: #000;"></div>
+            <div class="text-center mt-4">
+                <p class="text-sm text-gray-600">Arahkan kamera ke barcode</p>
+                <p id="scanner-status" class="text-xs text-gray-500 mt-2">Memuat scanner...</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const scanBtn = document.getElementById("scan-barcode-btn");
+    const scanModal = document.getElementById("scan-modal");
+    const closeScanModalBtn = document.getElementById("close-scan-modal");
+    const scanBarcodeInput = document.getElementById("scan-barcode-input");
+
+    let scanner;
+
+    // Load QuaggaJS dynamically
+    function loadQuagga(callback) {
+        if (window.Quagga) {
+            callback();
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js";
+        script.onload = callback;
+        document.head.appendChild(script);
+    }
+
+    function startScanner() {
+        if (!window.Quagga) {
+            console.error("QuaggaJS not loaded");
+            return;
+        }
+        Quagga.init({
+            inputStream: {
+                name: "Live",
+                type: "LiveStream",
+                target: document.querySelector('#interactive'),
+                constraints: {
+                    facingMode: "environment" // Use rear camera
+                },
+            },
+            decoder: {
+                readers: ["code_128_reader", "ean_reader", "ean_8_reader", "code_39_reader", "upc_reader", "upc_e_reader", "codabar_reader"]
+            },
+            locate: true
+        }, function (err) {
+            if (err) {
+                console.error(err);
+                return;
+            }
+            Quagga.start();
+        });
+
+        Quagga.onDetected(onDetected);
+    }
+
+    function stopScanner() {
+        if (window.Quagga) {
+            Quagga.offDetected(onDetected);
+            Quagga.stop();
+        }
+    }
+
+    function onDetected(result) {
+        if (result && result.codeResult && result.codeResult.code) {
+            const barcode = result.codeResult.code;
+            scanBarcodeInput.value = barcode;
+            addProductByBarcode(barcode);
+            stopScanner();
+            closeModal();
+        }
+    }
+
+    function addProductByBarcode(barcode) {
+        // Find the option with matching barcode
+        const options = document.querySelectorAll('.id_produk option[data-barcode]');
+        let foundOption = null;
+        options.forEach(option => {
+            if (option.getAttribute('data-barcode') === barcode) {
+                foundOption = option;
+            }
+        });
+
+        if (foundOption && !foundOption.disabled) {
+            // Find the first empty product row or add new one
+            let productRow = document.querySelector('.produk-item .id_produk');
+            if (productRow && productRow.value) {
+                // If current row has product, add new row
+                $('#addRow').click();
+                // Wait for new row to be added
+                setTimeout(() => {
+                    productRow = document.querySelector('.produk-item:last-child .id_produk');
+                    if (productRow) {
+                        $(productRow).val(foundOption.value).trigger('change');
+                        // Set quantity to 1
+                        const quantityInput = document.querySelector('.produk-item:last-child .jumlah');
+                        if (quantityInput) {
+                            quantityInput.value = 1;
+                            $(quantityInput).trigger('input');
+                        }
+                    }
+                }, 100);
+            } else {
+                // Use current empty row
+                $(productRow).val(foundOption.value).trigger('change');
+                // Set quantity to 1
+                const quantityInput = document.querySelector('.produk-item .jumlah');
+                if (quantityInput) {
+                    quantityInput.value = 1;
+                    $(quantityInput).trigger('input');
+                }
+            }
+        } else {
+            alert('Produk dengan barcode ' + barcode + ' tidak ditemukan atau tidak tersedia.');
+        }
+    }
+
+    function openModal() {
+        scanModal.classList.remove("hidden");
+        loadQuagga(startScanner);
+    }
+
+    function closeModal() {
+        scanModal.classList.add("hidden");
+        stopScanner();
+    }
+
+    scanBtn.addEventListener("click", openModal);
+    closeScanModalBtn.addEventListener("click", closeModal);
+
+    // Also allow manual input
+    scanBarcodeInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+            const barcode = scanBarcodeInput.value.trim();
+            if (barcode) {
+                addProductByBarcode(barcode);
+            }
+        }
+    });
+});
+</script>
+@endsection

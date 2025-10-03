@@ -24,6 +24,26 @@
     <form method="POST" action="{{ route('admin.produk.store') }}">
         @csrf
         <div class="space-y-5">
+            {{-- Barcode --}}
+            <div class="form-group">
+                <label for="barcode" class="block text-sm font-bold text-gray-800 mb-2">
+                    <i class="fas fa-barcode mr-2 text-green-500"></i> Barcode
+                </label>
+                <div class="relative flex gap-2">
+                    <input type="text" name="barcode" id="barcode"
+                           class="flex-1 pl-10 pr-3 py-3 border-2 border-gray-200 rounded-lg
+                                  focus:ring-4 focus:ring-green-500/20 focus:border-green-500
+                                  transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
+                           placeholder="Masukkan atau scan barcode...">
+                    <i class="fas fa-barcode absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <button type="button" id="scan-barcode-btn"
+                            class="px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg
+                                   focus:ring-4 focus:ring-green-500/30 transition font-semibold shadow-sm">
+                        <i class="fas fa-camera mr-1"></i> Scan
+                    </button>
+                </div>
+            </div>
+
             {{-- Nama Produk --}}
             <div class="form-group">
                 <label for="nama" class="block text-sm font-bold text-gray-800 mb-2">
@@ -31,8 +51,8 @@
                 </label>
                 <div class="relative">
                     <input type="text" name="nama" id="nama"
-                           class="w-full pl-10 pr-3 py-3 border-2 border-gray-200 rounded-lg 
-                                  focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 
+                           class="w-full pl-10 pr-3 py-3 border-2 border-gray-200 rounded-lg
+                                  focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500
                                   transition-all duration-300 bg-gray-50 focus:bg-white shadow-sm"
                            placeholder="Masukkan nama produk..." required>
                     <i class="fas fa-tag absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
@@ -95,6 +115,24 @@
             </button>
         </div>
     </form>
+</div>
+
+{{-- Modal Scan Barcode --}}
+<div id="scan-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Scan Barcode</h3>
+            <button id="close-scan-modal" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="scanner-container" class="relative">
+            <div id="interactive" class="viewport"></div>
+            <div class="text-center mt-4">
+                <p class="text-sm text-gray-600">Arahkan kamera ke barcode</p>
+            </div>
+        </div>
+    </div>
 </div>
 
 {{-- Mobile CSS --}}
